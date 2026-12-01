@@ -208,10 +208,18 @@ def _day(iso: str) -> str:
         return "?"
 
 
+def stats_lines(stats) -> list[str]:
+    """The per-source table of a run, one line each, in columns: the name column is as
+    wide as the longest source name (e.g. welcometothejungle), so nothing gets pushed out."""
+    width = max((len(name) for name, _, _ in stats), default=0)
+    return [f"  {name:{width}}  {status:5} {msg}" for name, status, msg in stats]
+
+
 def match_report(outcomes, emailed: bool = True) -> list[str]:
     """One line per match saying what happened to it, then a summary, e.g.
     "  summary: 2 matches: 0 new, 2 already sent before, 0 duplicates in this run"."""
     lines = ["  matches:"] if outcomes else []
+    rows = []
     for j, kind, (title, source, first_seen) in outcomes:
         what = f"{j.company} — {j.title} ({j.source})"[:110]
         if kind == "new":
@@ -222,7 +230,10 @@ def match_report(outcomes, emailed: bool = True) -> list[str]:
             why = f"already sent {_day(first_seen)}" + (f" ({', '.join(via)})" if via else "")
         else:
             why = f'same job as "{title[:60]}" ({source}) in this run'
-        lines.append(f"    {kind:9}  {what}" + (f"  → {why}" if why else ""))
+        rows.append((kind, what, why))
+    width = max((len(what) for _, what, _ in rows), default=0)  # line up the "→" column
+    for kind, what, why in rows:
+        lines.append(f"    {kind:9}  {what:{width}}  → {why}" if why else f"    {kind:9}  {what}")
     count = {k: sum(1 for _, kind, _ in outcomes if kind == k) for k in ("new", "sent", "duplicate")}
     dup = count["duplicate"]
     lines.append(f"  summary: {len(outcomes)} matches: {count['new']} new"
@@ -316,7 +327,8 @@ def run(args, cfg: dict, store: Store, days: float):
         results.extend(kept)
         source_runs.append(SourceRun(name, "ok", len(jobs), len(recent), len(kept), time.time() - t0,
                                      parts_failed=list(scfg["_problems"])))
-        stats.append((name, "ok", f"{len(jobs)} fetched, {len(recent)} from last {days:g} days, {len(kept)} matched ({time.time() - t0:.1f}s)"))
+        stats.append((name, "ok", f"{len(jobs):>6} fetched  {len(recent):>6} from last {days:g} days"
+                                  f"  {len(kept):>3} matched  {time.time() - t0:>6.1f}s"))
         say(f"[{i}/{len(selected)}] {name}: {len(kept)} matched ({time.time() - t0:.0f}s)")
 
     progress.end()
@@ -369,8 +381,8 @@ def run(args, cfg: dict, store: Store, days: float):
             store.mark_seen(new)
         history.mark_alerted(list(broken), recovered)
         print(f"{datetime.now():%Y-%m-%d %H:%M} emailed {len(new)} new of {len(results)} matches")
-        for name, status, msg in stats:
-            print(f"  {name:15} {status:5} {msg}")
+        for line in stats_lines(stats):
+            print(line)
         for line in match_report(outcomes):
             print(line)
         return 0, True
@@ -389,8 +401,8 @@ def run(args, cfg: dict, store: Store, days: float):
         print(f"     {j.url}")
 
     print(f"\n{len(results)} jobs, last {days:g} days ({len(new)} new, marked *)")
-    for name, status, msg in stats:
-        print(f"  {name:15} {status:5} {msg}")
+    for line in stats_lines(stats):
+        print(line)
     if results and not args.all:
         print(match_report(outcomes, emailed=False)[-1])
     return (1, False) if all_failed else (0, True)
