@@ -4,6 +4,12 @@ One version per merged pull request, tagged `vX.Y.Z` on its merge commit.
 `[feat]` raises the minor version (0.5.0 → 0.6.0); `[fix]`, `[docs]`, `[chore]` and
 other types raise the patch version (0.5.0 → 0.5.1).
 
+## v0.32.1 — #60 [fix][logs] Line up the run summary in columns
+- The per-source table after each run is sized to the longest source name, so long names
+  (welcometothejungle, remoterocketship, berlinstartupjobs) no longer push their line out.
+- Fetched, recent and matched counts and the time are right-aligned numbers.
+- In the "matches:" list the "→ already sent ..." notes start in the same column.
+
 ## v0.32.0 — #59 [feat][blocklist] Company lists that warn about or block companies
 - `company_lists:` in `blocklist.yaml` names files of companies (one per line, other names
   after `|`, `#` comments), each with an action: `warn` emails the jobs with a
