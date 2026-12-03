@@ -20,6 +20,8 @@ matching:
   think: low                 # gpt-oss reasoning effort: low | medium | high (slower)
   ollama_url: http://localhost:11434
   cv_dir: cv
+  # cv_file: CV_Name_2026.pdf  # which file in cv_dir is the CV (default: cv.md/.txt/.docx/.pdf,
+  #                            # else the newest; wishes.md and personal_info.md never count)
   max_jobs_per_run: 20       # more new jobs than this are emailed without a score
   # near misses (only the required words missing, e.g. no Kubernetes in the ad) with at least
   # this CV match are emailed right away, marked "near miss"; 0 = only in the weekly email
