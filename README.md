@@ -392,6 +392,7 @@ so "emailed 0 new of 2 matches" explains itself:
 | stepstone | search pages | `searches.yaml` terms in cities (no remote searches); excerpt + skills only, job pages not opened; ~1 min |
 | linkedin | jobdrop | searches in config; descriptions fetched only for title/location matches; 20–40 s between searches and 8–15 s between job pages (`search_pause`, `page_pause`); ~15–20 min |
 | indeed | jobdrop | one Indeed country per config; descriptions included; fast |
+| freehire | JSON API | [freehire.me](https://freehire.me): open-source search over ~4.9M tech jobs, incl. Workday / SmartRecruiters / SuccessFactors boards; 2 title searches × Germany / remote EU-worldwide, full ad text, jobs new since the last run; reposts from other job sites left out; free for personal use |
 | stapply | Parquet dataset | **optional, off by default**: [Stapply's open job dataset](https://storage.stapply.ai/jobs/v1/manifest.json) (MIT, refreshed daily); needs `.venv/bin/pip install duckdb`; see below |
 
 Any source can be limited to its first N runs a day with `runs_per_day` in

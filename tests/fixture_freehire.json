@@ -1,0 +1,169 @@
+{
+ "data": [
+  {
+   "public_slug": "platform-hardware-engineer-data-center-accelerator-platforms-openchip-nd7yyhwx",
+   "source": "factorial",
+   "title": "Platform Hardware Engineer – Data Center Accelerator Platforms",
+   "company": "Openchip",
+   "location": "Karlsruhe, Baden-Württemberg, Germany",
+   "countries": [
+    "de"
+   ],
+   "regions": [
+    "eu"
+   ],
+   "cities": [
+    "Karlsruhe"
+   ],
+   "skills": [
+    "ai",
+    "assembly",
+    "automation",
+    "bash"
+   ],
+   "work_mode": "hybrid",
+   "posted_at": "2026-12-02T06:54:18Z",
+   "created_at": "2026-12-02T06:54:18Z",
+   "description": "*The Role:*\n\nWe are looking for a *Platform Hardware Engineer* to help develop next-generation accelerator platforms based on Openchip silicon for AI, Machine Learning (ML) and High-Performance Computing (HPC) applications.\n\nIn this multidisciplinary role, you will contribute to the development of c"
+  },
+  {
+   "public_slug": "devops-engineer-ciklum-tb4i7txh",
+   "source": "oracle",
+   "title": "DevOps Engineer",
+   "company": "Ciklum",
+   "location": "Poland",
+   "countries": [
+    "ad",
+    "ae",
+    "al",
+    "ao",
+    "at",
+    "az",
+    "ba",
+    "be",
+    "bg",
+    "bh",
+    "by",
+    "ch",
+    "ci",
+    "cm",
+    "cy",
+    "cz",
+    "de",
+    "dk",
+    "dz",
+    "ee",
+    "eg",
+    "es",
+    "et",
+    "fi",
+    "fr",
+    "gb",
+    "ge",
+    "gh",
+    "gr",
+    "hr",
+    "hu",
+    "ie",
+    "il",
+    "iq",
+    "ir",
+    "is",
+    "it",
+    "jo",
+    "ke",
+    "kw",
+    "lb",
+    "li",
+    "lt",
+    "lu",
+    "lv",
+    "ly",
+    "ma",
+    "mc",
+    "md",
+    "me",
+    "mk",
+    "mt",
+    "mu",
+    "mz",
+    "ng",
+    "nl",
+    "no",
+    "om",
+    "pl",
+    "ps",
+    "pt",
+    "qa",
+    "re",
+    "ro",
+    "rs",
+    "rw",
+    "sa",
+    "se",
+    "si",
+    "sk",
+    "sm",
+    "sn",
+    "tn",
+    "tr",
+    "tz",
+    "ua",
+    "ug",
+    "us",
+    "xk",
+    "ye",
+    "za",
+    "zm",
+    "zw"
+   ],
+   "regions": [
+    "africa",
+    "cis",
+    "eu",
+    "mena",
+    "north_america",
+    "uk"
+   ],
+   "cities": [
+    "Gdańsk"
+   ],
+   "skills": [
+    "api",
+    "api-gateway",
+    "automation",
+    "aws"
+   ],
+   "work_mode": "remote",
+   "posted_at": "2026-12-01T00:00:00Z",
+   "created_at": "2026-12-01T23:01:38Z",
+   "description": "*Ciklum* is looking for a *DevOps Engineer* to join our team full-time in Poland.\n\nWe are a custom product engineering company that supports both multinational organizations and scaling startups to solve their most complex business challenges. With a global team of over 4,000 highly skilled develope"
+  },
+  {
+   "public_slug": "infrastructure-expert-m-w-x-naxcon-gmbh-xockak2a",
+   "source": "manatal",
+   "title": "Infrastructure Expert (m/w/x)",
+   "company": "NAXCON GmbH",
+   "location": "Oberkochen, Germany",
+   "countries": [
+    "de"
+   ],
+   "regions": [
+    "eu"
+   ],
+   "cities": [
+    "Oberkochen"
+   ],
+   "skills": [],
+   "work_mode": null,
+   "posted_at": "2026-11-30T23:17:14Z",
+   "created_at": "2026-11-30T23:17:14Z",
+   "description": "NAXCON GmbH, headquartered in Weil am Rhein with additional offices, including Stuttgart, is one of Germany's leading engineering and IT service providers.\n\nOur experts possess extensive expertise in software and hardware development, modern electronics, and cutting-edge technologies such as Artific"
+  }
+ ],
+ "meta": {
+  "total": 3,
+  "limit": 100,
+  "offset": 0
+ }
+}
