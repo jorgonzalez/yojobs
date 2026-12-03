@@ -55,6 +55,11 @@ def search_labels(sources_cfg: dict) -> dict:
     if "stapply" in sources_cfg and st.get("enabled", True):
         from .sources.stapply import DEFAULT_SLICES
         out["stapply"] = list(st.get("slices") or DEFAULT_SLICES)
+    # freehire: one "search" per title search × place
+    fh = sources_cfg.get("freehire") or {}
+    if "freehire" in sources_cfg and fh.get("enabled", True):
+        from .sources.freehire import search_labels as freehire_labels
+        out["freehire"] = freehire_labels(fh)
     return out
 
 
