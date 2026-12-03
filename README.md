@@ -12,15 +12,85 @@ once, with no cloud service involved.
   readable on any device.
 - **Scheduling:** macOS launchd, a few times a day, only while the laptop is on.
 
-Runs on macOS (the Keychain and launchd are macOS-specific). Python 3.10+.
+## How to install
 
-## Setup
+### What you need
 
-```sh
-python3.12 -m venv .venv               # Python 3.10+ (e.g. brew install python@3.12)
-.venv/bin/pip install -r requirements.txt
-cp -R config.example config            # then edit config/settings.yaml (email) and config/profile.yaml
-```
+| | |
+|---|---|
+| A Mac | macOS; automatic runs use launchd and the password lives in the Keychain (Linux isn't supported yet) |
+| [Homebrew](https://brew.sh) | installs Python, git and (optional) Ollama; see [Installation](https://docs.brew.sh/Installation) |
+| Python 3.10 or newer | installed in step 1 |
+| A Gmail account with 2-step verification | yojobs sends the alerts through it (step 5) |
+| Optional: 16 GB RAM and 13 GB disk | only for the CV match with a local AI model ([CV match](#cv-match-optional)) |
+
+yojobs's Python packages go into a `.venv` folder inside yojobs, so nothing else is
+installed system-wide.
+
+### Steps
+
+1. **Install Python and git** (Terminal):
+
+   ```sh
+   brew install python@3.12 git
+   ```
+
+2. **Get yojobs** (any folder you like, e.g. your home folder):
+
+   ```sh
+   git clone https://github.com/jorgonzalez/yojobs.git
+   cd yojobs
+   ```
+
+3. **Install its packages** into `.venv` inside the yojobs folder:
+
+   ```sh
+   python3.12 -m venv .venv
+   .venv/bin/pip install -r requirements.txt
+   ```
+
+4. **Create your configuration** from the examples:
+
+   ```sh
+   cp -R config.example config
+   ```
+
+   Then edit two files (any text editor, e.g. `open -e config/settings.yaml`):
+   - `config/settings.yaml`: under `email:`, set `username` (your Gmail address) and
+     `to` (where alerts go; can be the same address).
+   - `config/profile.yaml`: what you're looking for (title words, places, exclusions;
+     see [Search profiles](#search-profiles-configprofileyaml)).
+
+5. **Store the Gmail password in the Keychain.** Create an App Password at
+   https://myaccount.google.com/apppasswords (needs 2-step verification), then run this
+   with your address and paste the App Password when asked (spaces are ignored):
+
+   ```sh
+   security add-generic-password -U -s yojobs-smtp -a you@gmail.com -w
+   ```
+
+   The address must be the same as `username` in step 4. The password lives only in
+   the Keychain, never in a file.
+
+6. **Try it.** A preview prints matching jobs and sends nothing; the second command
+   sends your first email:
+
+   ```sh
+   .venv/bin/python -m yojobs --source remotive    # one job site, quick
+   .venv/bin/python -m yojobs --email              # all sites; emails the matches
+   ```
+
+7. **Turn on automatic runs** (a few times a day; see [Automatic runs](#automatic-runs-launchd)):
+
+   ```sh
+   ./scripts/install-launchd.sh
+   ./scripts/status.sh             # check: agent installed, today's runs
+   ```
+
+8. **Optional: CV match.** See [CV match](#cv-match-optional).
+
+To update yojobs later: `git pull` in the yojobs folder, then
+`.venv/bin/pip install -r requirements.txt`. Your `config/` is never touched.
 
 ### Configuration (`config/`)
 
@@ -42,17 +112,11 @@ Older setups with a single `config.yaml` still work (used when there's no `confi
 To convert one: `.venv/bin/python -m yojobs --split-config` writes `config/` and checks
 that it loads to exactly the same configuration before keeping it.
 
-### Email (Gmail)
+### Email
 
-Enable 2-step verification on your Google account, create an App Password at
-https://myaccount.google.com/apppasswords, then store it in the macOS Keychain:
-
-```sh
-security add-generic-password -U -s yojobs-smtp -a you@gmail.com -w
-```
-
-Paste the App Password when asked (spaces are ignored). Use the same address as
-`email: username:` in `config/settings.yaml`. The password lives only in the Keychain.
+Gmail setup: step 5 of [How to install](#how-to-install). Other providers work too
+(`smtp_host` / `smtp_port` in `config/settings.yaml`); the password is always read from
+the Keychain entry `yojobs-smtp` for your `username`.
 
 ## Run
 
@@ -227,7 +291,12 @@ Real runs (`--email` and scheduled runs) keep a small history in `seen.sqlite`:
 yojobs can rate each new job against your CV with a local AI model through
 [Ollama](https://ollama.com), so nothing leaves your Mac. It's off by default.
 
-1. Install Ollama and a model: `ollama pull gpt-oss:20b` (13 GB; ~16 GB RAM needed)
+1. Install Ollama, start it and download the model (13 GB; ~16 GB RAM needed):
+   ```sh
+   brew install ollama
+   ./scripts/ollama-ctl.sh start
+   ollama pull gpt-oss:20b
+   ```
 2. Put your CV in `cv/` (git-ignored) as a `.md`, `.txt`, `.docx` or `.pdf` file (any name)
    (PDF needs `.venv/bin/pip install pypdf`). Optionally add `cv/wishes.md`: what you
    want and don't want; the score takes it into account.
