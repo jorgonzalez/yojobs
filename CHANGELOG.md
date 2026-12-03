@@ -4,6 +4,13 @@ One version per merged pull request, tagged `vX.Y.Z` on its merge commit.
 `[feat]` raises the minor version (0.5.0 → 0.6.0); `[fix]`, `[docs]`, `[chore]` and
 other types raise the patch version (0.5.0 → 0.5.1).
 
+## v0.32.2 — #61 [docs][readme] Step-by-step "How to install" section
+- New "How to install" section: what you need (Mac, Homebrew, Python, Gmail with 2-step
+  verification; optional RAM/disk for the CV match) and eight numbered steps, from
+  installing Python to automatic runs. Homebrew itself is linked, not explained.
+- The Gmail App Password steps moved into it; the CV match section now says how to
+  install and start Ollama.
+
 ## v0.32.1 — #60 [fix][logs] Line up the run summary in columns
 - The per-source table after each run is sized to the longest source name, so long names
   (welcometothejungle, remoterocketship, berlinstartupjobs) no longer push their line out.
