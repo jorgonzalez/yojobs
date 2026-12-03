@@ -16,7 +16,8 @@ A profile in config.yaml supports:
   onsite_cities: on-site/hybrid jobs are only kept in these places (e.g. Berlin).
   remote_regions: remote jobs are kept if their location (where you may live)
              mentions one of these, or is empty / plain "Remote". "USA Only",
-             "Remote - UK" or "Cork, Ireland" are dropped.
+             "Remote - UK" or "Cork, Ireland" are dropped, and so are jobs whose
+             ad limits them elsewhere ("remote in the UK", "US only").
 
 Matching is case-insensitive on whole words; a space in a keyword also matches
 a hyphen, so "team lead" matches "Team-Lead". "Kubernetes|K8s" matches either.
@@ -26,7 +27,7 @@ from __future__ import annotations
 import re
 from typing import Dict, Iterable, List, Pattern
 
-from . import language, workmode
+from . import language, residence, workmode
 from .models import Job
 
 _cache: Dict[str, Pattern] = {}
@@ -91,7 +92,8 @@ def is_remote(job: Job) -> bool:
 
 def place_ok(job: Job, profile: dict) -> bool:
     """On-site/hybrid jobs: only in `onsite_cities` (e.g. Berlin).
-    Remote jobs: the location (= where you may live) must be an allowed region."""
+    Remote jobs: the location (= where you may live) must be an allowed region, and the
+    ad must not limit the job to other places."""
     cities = profile.get("onsite_cities") or []
     regions = profile.get("remote_regions") or profile.get("location_any") or []
     if cities and _hits(cities, job.location):
@@ -101,6 +103,9 @@ def place_ok(job: Job, profile: dict) -> bool:
             # labelled remote, but the ad asks for office days: hybrid, so the office must be
             # in one of your cities ("2 office days a month in our Paris office" -> no)
             return bool(cities) and bool(_hits(cities, job.description))
+        if regions and residence.lives_elsewhere(job.description, lambda p: bool(_hits(regions + cities, p))):
+            # labelled "Remote, Europe", but the ad says "remote in the UK" / "US only"
+            return False
         return location_ok(job.location, regions)
     return not cities and location_ok(job.location, regions)
 
