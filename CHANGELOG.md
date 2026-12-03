@@ -4,6 +4,17 @@ One version per merged pull request, tagged `vX.Y.Z` on its merge commit.
 `[feat]` raises the minor version (0.5.0 → 0.6.0); `[fix]`, `[docs]`, `[chore]` and
 other types raise the patch version (0.5.0 → 0.5.1).
 
+## v0.33.1 — #63 [fix][filter] Drop remote jobs whose ad limits them to other countries
+- A remote job labelled broadly ("Remote, Europe") whose ad says where the candidate must
+  be ("remote in the UK", "must be located in the US", "UK only", "UK-based role") is now
+  dropped unless one of those places is in `remote_regions` or `onsite_cities`. A stated
+  preference ("our preference is for this role to be based in the UK") counts as a limit.
+- Only phrases about the candidate or role count: "headquartered in London" or "offices
+  across Europe and the US" don't.
+- Found by Synthesia's "Director of Cloud Infrastructure" (freehire: remote, Europe; ad:
+  UK). Replayed over 204 stored ads: 11 dropped, all limited to the UK, Ireland,
+  Portugal, Austria or Stockholm/London.
+
 ## v0.33.0 — #62 [feat][sources] Add freehire (free job search API, incl. Workday boards)
 - New source `freehire`: [freehire.me](https://freehire.me)'s free JSON API (personal use,
   no key) over ~4.9M tech jobs read from hiring systems, including Workday,
