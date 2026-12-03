@@ -4,6 +4,17 @@ One version per merged pull request, tagged `vX.Y.Z` on its merge commit.
 `[feat]` raises the minor version (0.5.0 → 0.6.0); `[fix]`, `[docs]`, `[chore]` and
 other types raise the patch version (0.5.0 → 0.5.1).
 
+## v0.33.0 — #62 [feat][sources] Add freehire (free job search API, incl. Workday boards)
+- New source `freehire`: [freehire.me](https://freehire.me)'s free JSON API (personal use,
+  no key) over ~4.9M tech jobs read from hiring systems, including Workday,
+  SmartRecruiters and SuccessFactors boards yojobs can't read directly.
+- 4 requests per run: 2 title searches (the profile's area words) × Germany / remote
+  EU-worldwide, jobs freehire first saw since the last run, full ad text. Reposts from
+  other job sites are left out. Each search shows in the weekly Searches table.
+- A job's date is when freehire first saw it, so jobs it only just found still count as new.
+- Trial: found Pencil's "Lead Engineer - AI Platform - EMEA - Remote" (posted before we
+  followed Pencil's board, so `companies` never saw it as new).
+
 ## v0.32.2 — #61 [docs][readme] Step-by-step "How to install" section
 - New "How to install" section: what you need (Mac, Homebrew, Python, Gmail with 2-step
   verification; optional RAM/disk for the CV match) and eight numbered steps, from

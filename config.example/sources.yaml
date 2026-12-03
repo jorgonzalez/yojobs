@@ -44,6 +44,14 @@ sources:
   # Remote Rocketship: its English job sitemaps (3 requests); jobs open to Germany, Berlin, Europe,
   # EMEA or worldwide; job pages only for new candidates
   remoterocketship: {enabled: true, delay_seconds: 4}
+  # freehire.me: free JSON API over ~4.9M tech jobs from hiring systems yojobs can't read
+  # (Workday, SmartRecruiters, SuccessFactors...) and the usual ones. 4 requests per run:
+  # 2 title searches × Germany / remote EU-worldwide, jobs new since the last run, full ad
+  # text; reposts from other job sites are left out. Free for personal use, no key.
+  freehire: {enabled: true, delay_seconds: 4}
+  # optional: searches: ["title:SRE OR title:Platform"]   (at most 5 OR'd words each)
+  #           places: {Germany: {countries: de}, remote EU/worldwide: {work_mode: remote, regions: "eu,global"}}
+  #           exclude_source_types: [aggregator, social]   max_pages: 3
 
   # Experimental, off by default: Stapply's open job dataset (~90 hiring systems, refreshed
   # daily, MIT). Needs DuckDB: .venv/bin/pip install duckdb. Keep it last, so a job also found
