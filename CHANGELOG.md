@@ -4,6 +4,15 @@ One version per merged pull request, tagged `vX.Y.Z` on its merge commit.
 `[feat]` raises the minor version (0.5.0 → 0.6.0); `[fix]`, `[docs]`, `[chore]` and
 other types raise the patch version (0.5.0 → 0.5.1).
 
+## v0.33.2 — #64 [fix][matching] Never read personal_info.md as the CV; add cv_file
+- With no `cv.*` file, the CV match used the newest file in `cv/`, so a newly added
+  `cv/personal_info.md` (application details) replaced the CV and every score dropped
+  (an SRE Team Lead ad: 13%). `personal_info.md` is now skipped like `wishes.md`.
+- New optional `cv_file:` in `matching.yaml` names the CV exactly; if that file is
+  missing there is no CV (`--cv-check` says so) rather than another file.
+- Cached scores need no clearing: they are keyed on the CV text, so the wrong ones are
+  never reused.
+
 ## v0.33.1 — #63 [fix][filter] Drop remote jobs whose ad limits them to other countries
 - A remote job labelled broadly ("Remote, Europe") whose ad says where the candidate must
   be ("remote in the UK", "must be located in the US", "UK only", "UK-based role") is now

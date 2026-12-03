@@ -32,6 +32,7 @@ DEFAULTS = {
     "model": "gpt-oss:20b",
     "ollama_url": "http://localhost:11434",
     "cv_dir": "cv",
+    "cv_file": "",             # the CV's file name in cv_dir; empty = cv.md/.txt/.docx/.pdf, else the newest
     "think": "low",            # gpt-oss reasoning effort: low is ~20 s per job on an M2 and good enough
     "timeout_seconds": 300,
     "max_jobs_per_run": 20,    # more new jobs than this are emailed without a score
@@ -49,6 +50,8 @@ DEFAULTS = {
 }
 CV_NAMES = ["cv.md", "cv.txt", "cv.docx", "cv.pdf"]
 CV_SUFFIXES = (".md", ".txt", ".docx", ".pdf")
+# other files kept in cv/ that are never the CV: wishes (used with it), application details
+NOT_CV = {"wishes.md", "personal_info.md"}
 PROMPT_VERSION = 3  # bump when the prompt changes, so cached scores are recomputed
 
 # name -> (question for the model, levels from best to worst)
@@ -151,10 +154,14 @@ def _extract(path: Path) -> str:
 def load_cv(root: Path, s: dict) -> Tuple[Optional[Path], str, str]:
     """-> (CV file, CV text, wishes text); file is None when there's no CV."""
     folder = root / s["cv_dir"]
-    cv_file = next((folder / n for n in CV_NAMES if (folder / n).exists()), None)
-    if not cv_file and folder.is_dir():  # any name: the newest CV-like file
+    if s.get("cv_file"):  # named in matching.yaml: that file or none
+        named = folder / s["cv_file"]
+        cv_file = named if named.is_file() else None
+    else:
+        cv_file = next((folder / n for n in CV_NAMES if (folder / n).exists()), None)
+    if not cv_file and not s.get("cv_file") and folder.is_dir():  # any name: the newest CV-like file
         others = [f for f in folder.iterdir() if f.is_file() and f.suffix.lower() in CV_SUFFIXES
-                  and f.name.lower() != "wishes.md" and not f.name.startswith(".")]
+                  and f.name.lower() not in NOT_CV and not f.name.startswith(".")]
         cv_file = max(others, key=lambda f: f.stat().st_mtime, default=None)
     if not cv_file:
         return None, "", ""
@@ -300,7 +307,8 @@ def check(cfg: dict, root: Path) -> int:
     except Exception as exc:
         print(f"CV: can't read it: {exc}")
         return 1
-    print(f"CV: {cv_file.relative_to(root) if cv_file else 'none found in ' + s['cv_dir'] + '/'}"
+    missing = f"{s['cv_dir']}/{s['cv_file']} not found (cv_file)" if s.get("cv_file") else f"none found in {s['cv_dir']}/"
+    print(f"CV: {cv_file.relative_to(root) if cv_file else missing}"
           + (f" ({len(cv.split())} words)" if cv_file else ""))
     print(f"wishes: {'cv/wishes.md (' + str(len(wishes.split())) + ' words)' if wishes else 'none (optional)'}")
     models = ollama_models(s)

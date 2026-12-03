@@ -172,6 +172,26 @@ class CvFiles(Base):
         f, text, wishes = matching.load_cv(self.root, matching.settings(ROOT_CFG))
         self.assertEqual((f.name, text, wishes), ("CV_Name_2026.txt", "new", "wishes"))
 
+    def test_personal_info_is_not_the_cv(self):
+        import os
+        (self.root / "cv").mkdir()
+        cv = self.root / "cv" / "CV_Name_2026.txt"
+        cv.write_text("the cv")
+        os.utime(cv, (1, 1))  # older than personal_info.md
+        (self.root / "cv" / "personal_info.md").write_text("- Phone: ...")
+        f, text, _ = matching.load_cv(self.root, matching.settings(ROOT_CFG))
+        self.assertEqual((f.name, text), ("CV_Name_2026.txt", "the cv"))
+
+    def test_cv_file_setting(self):
+        (self.root / "cv").mkdir()
+        (self.root / "cv" / "cv.md").write_text("generic cv")
+        (self.root / "cv" / "Mine.txt").write_text("named cv")
+        s = {**matching.settings(ROOT_CFG), "cv_file": "Mine.txt"}
+        f, text, _ = matching.load_cv(self.root, s)
+        self.assertEqual((f.name, text), ("Mine.txt", "named cv"))
+        s["cv_file"] = "Missing.pdf"  # a named file that isn't there: no CV, not another file
+        self.assertEqual(matching.load_cv(self.root, s)[0], None)
+
 class StrongNearMisses(Base):
     """Near misses with a high CV match are emailed right away (strong_near_misses)."""
     def pick(self, near, cfg=ROOT_CFG, answer=ANSWER, skip=lambda j: False):
