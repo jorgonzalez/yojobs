@@ -21,6 +21,7 @@ once, with no cloud service involved.
 | A Mac | macOS; automatic runs use launchd and the password lives in the Keychain (Linux isn't supported yet) |
 | [Homebrew](https://brew.sh) | installs Python, git and (optional) Ollama; see [Installation](https://docs.brew.sh/Installation) |
 | Python 3.10 or newer | installed in step 1 |
+| git | to download yojobs and update it later; installed in step 1 |
 | A Gmail account with 2-step verification | yojobs sends the alerts through it (step 5) |
 | Optional: 16 GB RAM and 13 GB disk | only for the CV match with a local AI model ([CV match](#cv-match-optional)) |
 
