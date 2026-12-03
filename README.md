@@ -298,7 +298,9 @@ yojobs can rate each new job against your CV with a local AI model through
    ./scripts/ollama-ctl.sh start
    ollama pull gpt-oss:20b
    ```
-2. Put your CV in `cv/` (git-ignored) as a `.md`, `.txt`, `.docx` or `.pdf` file (any name)
+2. Put your CV in `cv/` (git-ignored) as a `.md`, `.txt`, `.docx` or `.pdf` file (any name;
+   with several files there, the newest is used, or name it with `cv_file:` in
+   `config/matching.yaml`; `wishes.md` and `personal_info.md` never count as the CV)
    (PDF needs `.venv/bin/pip install pypdf`). Optionally add `cv/wishes.md`: what you
    want and don't want; the score takes it into account.
 3. Set `enabled: true` in `config/matching.yaml`, then check the setup:
