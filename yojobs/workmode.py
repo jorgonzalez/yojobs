@@ -41,7 +41,7 @@ _HYBRID_POLICY = re.compile(
 # ...unless the same sentence makes the office optional or is about occasional meetups
 _OPTIONAL = re.compile(
     r"\b(optional(?:ly)?|if\s+you\s+(?:like|want|wish|prefer)|your\s+choice|you\s+can\s+choose|"
-    r"or\s+(?:fully\s+)?remote|remote\s+or|off-?sites?|retreats?|meet-?ups?|on(?:ce|e)\s+a\s+(?:quarter|year)|"
+    r"or\s+(?:fully\s+)?remote(?:ly)?|remote(?:ly)?\s+or|off-?sites?|retreats?|meet-?ups?|on(?:ce|e)\s+a\s+(?:quarter|year)|"
     r"quarterly|annual(?:ly)?|freiwillig)\b", re.IGNORECASE)
 _SENTENCE = re.compile(r"(?<=[.!?;•\n])\s+|\n")
 
@@ -97,6 +97,29 @@ def office_required(text: str) -> bool:
         if not sentence.strip() or _OPTIONAL.search(sentence):
             continue
         if office_days(sentence) or month_office_days(sentence) or _HYBRID_POLICY.search(sentence):
+            return True
+    return False
+
+
+# the ad offers remote work as the way of working, not as an occasional perk
+_REMOTE_OFFER = re.compile(
+    r"\b(?:fully|100\s*%|completely|entirely)\s+remote(?:ly)?\b|\bremote[\s-](?:first|only)\b"
+    r"|\bwork(?:ing)?\s+(?:fully\s+)?remotely\b|\bwork\s+from\s+anywhere\b"
+    r"|\b(?:this|the)\s+(?:role|position|job)\s+(?:is|can\s+be)\s+(?:fully\s+)?(?:remote|done\s+remotely)\b"
+    r"|\bremote\s+(?:role|position|job)\b|\b(?:vollständig|komplett|100\s*%)\s+remote\b",
+    re.IGNORECASE)
+# ...unless the sentence makes it occasional or partial ("2 days remote", "occasionally work remotely")
+_PARTIAL = re.compile(
+    r"\b(occasional(?:ly)?|sometimes|some\s+days|partial(?:ly)?|partly|part\s+of\s+the\s+(?:week|time)|"
+    r"from\s+time\s+to\s+time|per\s+(?:week|month)|a\s+(?:week|month)|days?)\b", re.IGNORECASE)
+
+
+def remote_offered(text: str) -> bool:
+    """Does the ad offer remote work ("fully remote", "working remotely ... across Europe",
+    "remote-first")? Occasional or partial remote days don't count. Used only for jobs whose
+    source states no work mode."""
+    for sentence in _SENTENCE.split(text or ""):
+        if _REMOTE_OFFER.search(sentence) and not _PARTIAL.search(sentence):
             return True
     return False
 
