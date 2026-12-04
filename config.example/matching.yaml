@@ -18,6 +18,8 @@ matching:
   enabled: false
   model: gpt-oss:20b
   think: low                 # gpt-oss reasoning effort: low | medium | high (slower)
+  keep_alive: 0              # unload the model after each answer: same ad, same score (~40 s/job);
+                             # "5m" keeps it loaded (~20 s/job) but scores can vary between runs
   ollama_url: http://localhost:11434
   cv_dir: cv
   # cv_file: CV_Name_2026.pdf  # which file in cv_dir is the CV (default: cv.md/.txt/.docx/.pdf,
