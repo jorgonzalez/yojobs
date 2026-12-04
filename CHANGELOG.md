@@ -4,6 +4,19 @@ One version per merged pull request, tagged `vX.Y.Z` on its merge commit.
 `[feat]` raises the minor version (0.5.0 → 0.6.0); `[fix]`, `[docs]`, `[chore]` and
 other types raise the patch version (0.5.0 → 0.5.1).
 
+## v0.33.3 — #65 [fix][filter] Count unlabelled country-wide jobs as remote when the ad says so
+- A job whose board gives no work mode and only a country or region as location
+  ("Germany") was treated as an office job outside Berlin and dropped, even when the ad
+  offers remote work (Finom: "working remotely or in a hybrid model across Europe").
+  Such jobs now count as remote when the ad offers it ("fully remote", "remote-first",
+  "working remotely", "work from anywhere", "100% remote"); occasional or partial remote
+  days ("2 days a week", "occasionally") don't count. The remote checks then apply as
+  usual (office days, "remote in the UK only").
+- A city in the location ("Hamburg, Germany") keeps the job an office job, and a board's
+  own work mode always wins.
+- "remotely or hybrid" no longer counts as an office requirement.
+- Replayed over 44 stored ads: one changes (GAMBIT, "Germany", "up to 100% remote").
+
 ## v0.33.2 — #64 [fix][matching] Never read personal_info.md as the CV; add cv_file
 - With no `cv.*` file, the CV match used the newest file in `cv/`, so a newly added
   `cv/personal_info.md` (application details) replaced the CV and every score dropped

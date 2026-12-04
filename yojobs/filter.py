@@ -90,6 +90,22 @@ def is_remote(job: Job) -> bool:
     return not job.location or bool(_REMOTE_WORDS.search(job.location))
 
 
+def region_only(location: str, regions: List[str]) -> bool:
+    """Does the location name only allowed regions ("Germany", "EU"), no city?"""
+    rest = location or ""
+    for r in regions:
+        rest = _pattern(r).sub("", rest)
+    return bool(location) and bool(regions) and _GENERIC_LOC.sub("", rest) == ""
+
+
+def remote_by_ad(job: Job, regions: List[str]) -> bool:
+    """No work mode from the source and a location like "Germany", but the ad offers remote
+    work ("working remotely or in a hybrid model across Europe", Finom): count it as remote.
+    A city in the location ("Hamburg, Germany") keeps it an office job."""
+    return job.remote is None and not job.work_mode and region_only(job.location, regions) \
+        and workmode.remote_offered(job.description)
+
+
 def place_ok(job: Job, profile: dict) -> bool:
     """On-site/hybrid jobs: only in `onsite_cities` (e.g. Berlin).
     Remote jobs: the location (= where you may live) must be an allowed region, and the
@@ -98,7 +114,7 @@ def place_ok(job: Job, profile: dict) -> bool:
     regions = profile.get("remote_regions") or profile.get("location_any") or []
     if cities and _hits(cities, job.location):
         return True  # any work mode is fine in your city
-    if is_remote(job):
+    if is_remote(job) or remote_by_ad(job, regions):
         if workmode.office_required(job.description):
             # labelled remote, but the ad asks for office days: hybrid, so the office must be
             # in one of your cities ("2 office days a month in our Paris office" -> no)
