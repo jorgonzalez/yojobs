@@ -4,6 +4,17 @@ One version per merged pull request, tagged `vX.Y.Z` on its merge commit.
 `[feat]` raises the minor version (0.5.0 → 0.6.0); `[fix]`, `[docs]`, `[chore]` and
 other types raise the patch version (0.5.0 → 0.5.1).
 
+## v0.34.1 — #68 [fix][matching] Same ad, same CV score: unload the model after each answer
+- The same ad got very different CV matches (Finom: 25%, 65%, then 8%). Cause: with the
+  model kept loaded, Ollama resumes a new prompt from a cache checkpoint of the previous one
+  and computes the rest in chunks; gpt-oss (sliding-window attention) then rates borderline
+  criteria differently. Computed from scratch, the same ad always gets the same answer.
+- New `keep_alive` setting in `matching.yaml`, default `0`: Ollama unloads the model after
+  each answer, so every ad is computed whole. About 40 s per job instead of 20; `"5m"` keeps
+  the old, faster behaviour.
+- Trial: Finom, Strava, Ashby, 1GLOBAL scored in one process with other ads in between:
+  Finom 8% every time (before: 65% after other ads).
+
 ## v0.34.0 — #67 [feat][companies] Read Greenhouse boards on its EU servers
 - Boards at `job-boards.eu.greenhouse.io/<id>` (e.g. JustMarkets, Finom) can now be followed:
   `greenhouse: [eu:<id>]` in `companies.yaml`, like Lever's EU boards. Their job API is
