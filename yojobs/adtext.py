@@ -100,7 +100,7 @@ def _known_board(url: str) -> Optional[Job]:
     m = re.search(r"greenhouse\.io/(?:embed/job_app\?for=)?([\w-]+)/jobs/(\d+)", url) \
         or re.search(r"greenhouse\.io/embed/job_app\?for=([\w-]+)&token=(\d+)", url)
     if m:
-        d = get_json(companies.GH_JOB.format(m.group(1), m.group(2)))
+        d = get_json(companies.GH_JOB.format(companies.gh_host(url), m.group(1), m.group(2)))
         return Job(source="manual", title=d.get("title", ""), company=m.group(1), url=url,
                    location=(d.get("location") or {}).get("name", ""),
                    description=strip_html(strip_html(d.get("content") or "")))

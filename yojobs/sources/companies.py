@@ -2,6 +2,7 @@
 applicant-tracking systems most tech companies use:
 
   greenhouse  https://boards-api.greenhouse.io/v1/boards/<id>/jobs
+              ("eu:<id>": boards.eu.greenhouse.io, for boards at job-boards.eu.greenhouse.io/<id>)
   lever       https://api.lever.co/v0/postings/<id>?mode=json
               ("eu:<id>": api.eu.lever.co, for companies on Lever's EU servers, jobs.eu.lever.co/<id>)
   ashby       https://api.ashbyhq.com/posting-api/job-board/<id>
@@ -43,8 +44,16 @@ from ..models import Job, from_timestamp, parse_iso, strip_html
 from ..progress import say
 from .rss import parse_rfc822
 
-GH_LIST = "https://boards-api.greenhouse.io/v1/boards/{}/jobs"
-GH_JOB = "https://boards-api.greenhouse.io/v1/boards/{}/jobs/{}"
+GH_US = "boards-api.greenhouse.io"
+GH_EU = "boards.eu.greenhouse.io"   # the job-board API for job-boards.eu.greenhouse.io
+GH_LIST = "https://{}/v1/boards/{}/jobs"
+GH_JOB = "https://{}/v1/boards/{}/jobs/{}"
+
+
+def gh_host(url_or_region: str) -> str:
+    """Greenhouse API host for "eu" or a job link on Greenhouse's EU boards, else the US host."""
+    s = (url_or_region or "").lower()
+    return GH_EU if s == "eu" or ".eu.greenhouse.io" in s else GH_US
 LEVER = "https://api.lever.co/v0/postings/{}"
 LEVER_EU = "https://api.eu.lever.co/v0/postings/{}"
 ASHBY = "https://api.ashbyhq.com/posting-api/job-board/{}"
@@ -60,8 +69,11 @@ def _mode(value):
 
 
 def _greenhouse(board, title_ok):
+    """board "<id>" (Greenhouse's US servers) or "eu:<id>" (its EU servers)."""
+    region, _, board = board.rpartition(":")
+    host = gh_host(region)
     jobs = []
-    for j in get_json(GH_LIST.format(board)).get("jobs", []):
+    for j in get_json(GH_LIST.format(host, board)).get("jobs", []):
         jobs.append(Job(
             source="companies",
             title=j.get("title") or "",
@@ -74,7 +86,7 @@ def _greenhouse(board, title_ok):
     for job in jobs:
         if title_ok(job):
             time.sleep(0.3)
-            detail = get_json(GH_JOB.format(*job._gh))
+            detail = get_json(GH_JOB.format(host, *job._gh))
             job.description = strip_html(strip_html(detail.get("content") or ""))  # content is escaped HTML
     return jobs
 

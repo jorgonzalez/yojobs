@@ -76,9 +76,13 @@ def variants(company: str) -> List[Tuple[str, bool]]:
 
 
 # system -> probe(id) -> board name reported by the system, "" if it has none, or None if no board
-def _greenhouse(bid):
-    body = _get(f"https://boards-api.greenhouse.io/v1/boards/{bid}")
+def _greenhouse(bid, host="boards-api.greenhouse.io"):
+    body = _get(f"https://{host}/v1/boards/{bid}")
     return (json.loads(body).get("name") or "") if body else None
+
+
+def _greenhouse_eu(bid):
+    return _greenhouse(bid, "boards.eu.greenhouse.io")
 
 
 def _json(body: bytes, starts: bytes):
@@ -152,7 +156,7 @@ def _pinpoint(bid):
 
 
 PROBES: Dict[str, Callable[[str], Optional[str]]] = {
-    "greenhouse": _greenhouse, "ashby": _ashby, "lever": _lever, "lever:eu": _lever_eu,
+    "greenhouse": _greenhouse, "greenhouse:eu": _greenhouse_eu, "ashby": _ashby, "lever": _lever, "lever:eu": _lever_eu,
     "personio": _personio, "recruitee": _recruitee, "teamtailor": _teamtailor, "pinpoint": _pinpoint,
 }
 
