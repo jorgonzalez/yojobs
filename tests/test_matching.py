@@ -105,6 +105,18 @@ class Scoring(Base):
             matching.score_jobs([j], cfg, self.root, self.db)
         self.assertEqual(j.match["score"], 83)
         self.assertIn("seniority:", calls[0]["messages"][0]["content"])
+        self.assertEqual(calls[0]["keep_alive"], 0)   # default: computed from scratch, consistent scores
+
+    def test_keep_alive_setting(self):
+        self.cv()
+        calls = []
+        answer = {"role": "good", "skills": "good", "strengths": [], "gaps_list": [], "summary": "ok"}
+        cfg = {"matching": {"enabled": True, "keep_alive": "5m"}}
+        with mock.patch.object(matching, "ollama_models", return_value=["gpt-oss:20b"]), \
+                mock.patch.object(matching, "_post", lambda u, b, t: calls.append(b) or
+                                  {"message": {"content": json.dumps(answer)}}), mock.patch.object(matching, "note"):
+            matching.score_jobs([job()], cfg, self.root, self.db)
+        self.assertEqual(calls[0]["keep_alive"], "5m")
 
     def test_invalid_criteria_fall_back_to_default(self):
         with mock.patch.object(matching, "note") as note:

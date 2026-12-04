@@ -34,6 +34,11 @@ DEFAULTS = {
     "cv_dir": "cv",
     "cv_file": "",             # the CV's file name in cv_dir; empty = cv.md/.txt/.docx/.pdf, else the newest
     "think": "low",            # gpt-oss reasoning effort: low is ~20 s per job on an M2 and good enough
+    # How long Ollama keeps the model loaded after an answer. 0 = unload, so every ad is computed from
+    # scratch and the same ad always gets the same score (~40 s per job instead of ~20). With the model
+    # kept loaded, Ollama resumes from a cache of the previous prompt and gpt-oss can then rate the same
+    # ad differently (Finom: 65% after other ads, 8% computed whole). "5m" = faster, less consistent.
+    "keep_alive": 0,
     "timeout_seconds": 300,
     "max_jobs_per_run": 20,    # more new jobs than this are emailed without a score
     # Near misses (failed only the required words, e.g. no "Kubernetes" in the ad) with at
@@ -196,6 +201,8 @@ def ask(s: dict, cv: str, wishes: str, job: Job) -> dict:
             "format": schema(names), "options": {"temperature": 0, "num_ctx": int(s["context_tokens"])}}
     if s.get("think"):
         body["think"] = s["think"]
+    if s.get("keep_alive") is not None:
+        body["keep_alive"] = s["keep_alive"]
     out = _post(s["ollama_url"].rstrip("/") + "/api/chat", body, float(s["timeout_seconds"]))
     content = (out.get("message") or {}).get("content") or ""
     if not content.strip():
