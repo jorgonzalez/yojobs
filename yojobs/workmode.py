@@ -108,7 +108,10 @@ _REMOTE_OFFER = re.compile(
     r"|\b(?:this|the)\s+(?:role|position|job)\s+(?:is|can\s+be)\s+(?:fully\s+)?(?:remote|done\s+remotely)\b"
     r"|\bremote\s+(?:role|position|job)\b|\b(?:vollständig|komplett|100\s*%)\s+remote\b",
     re.IGNORECASE)
-# ...unless the sentence makes it occasional or partial ("2 days remote", "occasionally work remotely")
+# ...unless the words around it make it occasional or partial ("2 days remote", "occasionally work
+# remotely"). Only nearby words count: a flattened benefits list ("20 paid vacation days per year ...
+# Opportunity to work remotely", JustMarkets) is one long "sentence" whose days are about holidays.
+_NEAR = 50
 _PARTIAL = re.compile(
     r"\b(occasional(?:ly)?|sometimes|some\s+days|partial(?:ly)?|partly|part\s+of\s+the\s+(?:week|time)|"
     r"from\s+time\s+to\s+time|per\s+(?:week|month)|a\s+(?:week|month)|days?)\b", re.IGNORECASE)
@@ -119,8 +122,10 @@ def remote_offered(text: str) -> bool:
     "remote-first")? Occasional or partial remote days don't count. Used only for jobs whose
     source states no work mode."""
     for sentence in _SENTENCE.split(text or ""):
-        if _REMOTE_OFFER.search(sentence) and not _PARTIAL.search(sentence):
-            return True
+        for m in _REMOTE_OFFER.finditer(sentence):
+            near = sentence[max(0, m.start() - _NEAR): m.end() + _NEAR]
+            if not _PARTIAL.search(near):
+                return True
     return False
 
 
