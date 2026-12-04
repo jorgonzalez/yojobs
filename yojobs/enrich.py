@@ -75,8 +75,8 @@ def fetch_page(url: str) -> str:
 
 # --- applicant tracking systems (public APIs) ----------------------------------
 
-def _greenhouse(board: str, job_id: str) -> Details:
-    d = get_json(f"https://boards-api.greenhouse.io/v1/boards/{board}/jobs/{job_id}")
+def _greenhouse(board: str, job_id: str, host: str = "boards-api.greenhouse.io") -> Details:
+    d = get_json(f"https://{host}/v1/boards/{board}/jobs/{job_id}")
     return Details(description=strip_html(strip_html(d.get("content") or "")),   # escaped HTML
                    location=(d.get("location") or {}).get("name") or "")
 
@@ -102,8 +102,9 @@ def _ashby(board: str, job_id: str) -> Optional[Details]:
 
 
 _ATS = [
-    (re.compile(r"^https?://(?:job-)?boards(?:\.eu)?\.greenhouse\.io/([^/?#]+)/jobs/(\d+)"),
-     lambda m: _greenhouse(m.group(1), m.group(2))),
+    (re.compile(r"^https?://(?:job-)?boards(\.eu)?\.greenhouse\.io/([^/?#]+)/jobs/(\d+)"),
+     lambda m: _greenhouse(m.group(2), m.group(3),
+                           "boards.eu.greenhouse.io" if m.group(1) else "boards-api.greenhouse.io")),
     (re.compile(r"^https?://(jobs(?:\.eu)?\.lever\.co)/([^/?#]+)/([0-9a-f-]{36})"),
      lambda m: _lever(m.group(1), m.group(2), m.group(3))),
     (re.compile(r"^https?://jobs\.ashbyhq\.com/([^/?#]+)/([0-9a-f-]{36})"),

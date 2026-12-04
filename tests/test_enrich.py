@@ -109,6 +109,9 @@ class Ats(unittest.TestCase):
             d = enrich.Enricher(page=None).details("https://job-boards.greenhouse.io/acme/jobs/123?gh_src=x")
         get.assert_called_once_with("https://boards-api.greenhouse.io/v1/boards/acme/jobs/123")
         self.assertEqual((d.description, d.location), ("K8s", "Berlin"))
+        with mock.patch.object(enrich, "get_json", return_value={"content": "", "location": {}}) as get:
+            enrich.Enricher(page=None).details("https://job-boards.eu.greenhouse.io/finom/jobs/5056415101")
+        get.assert_called_once_with("https://boards.eu.greenhouse.io/v1/boards/finom/jobs/5056415101")
         lever = {"descriptionPlain": "Intro", "lists": [{"text": "You", "content": "<li>run K8s</li>"}],
                  "categories": {"allLocations": ["Berlin"]}, "workplaceType": "remote"}
         with mock.patch.object(enrich, "get_json", return_value=lever) as get:

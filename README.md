@@ -431,6 +431,7 @@ Find its jobs page, take the id from the address, and add it to the right list i
 | jobs page | list in companies.yaml |
 |---|---|
 | `job-boards.greenhouse.io/<id>` | `greenhouse` |
+| `job-boards.eu.greenhouse.io/<id>` (Greenhouse's EU servers) | `greenhouse`, written `eu:<id>` |
 | `jobs.lever.co/<id>` | `lever` |
 | `jobs.eu.lever.co/<id>` (Lever's EU servers) | `lever`, written `eu:<id>` |
 | `jobs.ashbyhq.com/<id>` | `ashby` |

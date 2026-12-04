@@ -51,6 +51,13 @@ class Links(unittest.TestCase):
         self.assertEqual((j.title, j.location), ("SRE Lead", "Remote, Europe"))
         self.assertTrue(j.description.startswith("We are looking"))
 
+    def test_greenhouse_eu_uses_the_eu_api(self):
+        seen = []
+        with mock.patch.object(adtext, "get_json", lambda url, params=None: seen.append(url) or
+                               {"title": "SRE Lead", "location": {"name": "Europe"}, "content": AD}):
+            adtext.from_url("https://job-boards.eu.greenhouse.io/justmarkets_tech/jobs/5057143101?source=LinkedIn")
+        self.assertEqual(seen, ["https://boards.eu.greenhouse.io/v1/boards/justmarkets_tech/jobs/5057143101"])
+
     def test_ashby_finds_the_job_on_its_board(self):
         uid = "aefd66e4-d812-48b3-a9f6-160e19882136"
         board = [Job(source="companies", title="Other", company="C", url="https://jobs.ashbyhq.com/c/other"),

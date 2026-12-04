@@ -4,6 +4,14 @@ One version per merged pull request, tagged `vX.Y.Z` on its merge commit.
 `[feat]` raises the minor version (0.5.0 → 0.6.0); `[fix]`, `[docs]`, `[chore]` and
 other types raise the patch version (0.5.0 → 0.5.1).
 
+## v0.34.0 — #67 [feat][companies] Read Greenhouse boards on its EU servers
+- Boards at `job-boards.eu.greenhouse.io/<id>` (e.g. JustMarkets, Finom) can now be followed:
+  `greenhouse: [eu:<id>]` in `companies.yaml`, like Lever's EU boards. Their job API is
+  `boards.eu.greenhouse.io` (same format as the US one).
+- Ad text for EU Greenhouse links (title-only sources, `--match`) now comes from the EU API;
+  before, the US API was asked and the text was missing.
+- The weekly board discovery also checks Greenhouse's EU servers.
+
 ## v0.33.4 — #66 [fix][filter] Remote offer: only nearby "days" make it partial
 - #65's check for an ad offering remote work skipped any "sentence" that also said "days",
   to leave out "2 days remote a week". But benefits lists lose their bullets and become one
