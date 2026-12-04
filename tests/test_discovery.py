@@ -33,6 +33,11 @@ class FindBoard(unittest.TestCase):
     def test_lever_eu(self):
         self.assertEqual(self.find("Quantinuum", {("lever:eu", "quantinuum"): ""}), "lever:eu:quantinuum")
 
+    def test_greenhouse_eu(self):
+        self.assertIn("greenhouse:eu", discovery.PROBES)
+        self.assertEqual(self.find("JustMarkets Tech", {("greenhouse:eu", "justmarketstech"): "JustMarkets Tech"}),
+                         "greenhouse:eu:justmarketstech")
+
     def test_covered_by_an_eu_board(self):
         self.assertTrue(discovery.covered("Quantinuum", ["lever:eu:quantinuum"]))
         self.assertTrue(discovery.covered("Mistral AI", ["ashby:mistral.ai"]))

@@ -81,6 +81,31 @@ class Lever(unittest.TestCase):
         self.assertEqual((jobs[0].company, jobs[0].url), ("Quantinuum", "https://jobs.eu.lever.co/quantinuum/1"))
 
 
+class Greenhouse(unittest.TestCase):
+    LIST = {"jobs": [{"id": 5057143101, "title": "Group engineering manager of SRE & Observability",
+                      "company_name": "JustMarkets Tech", "location": {"name": "Europe"},
+                      "absolute_url": "https://job-boards.eu.greenhouse.io/justmarkets_tech/jobs/5057143101",
+                      "first_published": "2026-11-30T10:00:00Z"}]}
+
+    def urls(self, board):
+        seen = []
+
+        def fake(url, params=None):
+            seen.append(url)
+            return self.LIST if url.endswith("/jobs") else {"content": "&lt;p&gt;Kubernetes&lt;/p&gt;"}
+        with mock.patch.object(companies, "get_json", fake), mock.patch.object(companies.time, "sleep"):
+            jobs = companies._greenhouse(board, lambda job: True)
+        return seen, jobs
+
+    def test_us_and_eu_servers(self):
+        self.assertEqual(self.urls("gitlab")[0][0], "https://boards-api.greenhouse.io/v1/boards/gitlab/jobs")
+        urls, jobs = self.urls("eu:justmarkets_tech")
+        self.assertEqual(urls, ["https://boards.eu.greenhouse.io/v1/boards/justmarkets_tech/jobs",
+                                "https://boards.eu.greenhouse.io/v1/boards/justmarkets_tech/jobs/5057143101"])
+        self.assertEqual((jobs[0].company, jobs[0].location, jobs[0].description),
+                         ("JustMarkets Tech", "Europe", "Kubernetes"))
+
+
 class Teamtailor(unittest.TestCase):
     FEED = (Path(__file__).parent / "fixture_teamtailor.xml").read_bytes()
 
