@@ -4,6 +4,16 @@ One version per merged pull request, tagged `vX.Y.Z` on its merge commit.
 `[feat]` raises the minor version (0.5.0 → 0.6.0); `[fix]`, `[docs]`, `[chore]` and
 other types raise the patch version (0.5.0 → 0.5.1).
 
+## v0.33.4 — #66 [fix][filter] Remote offer: only nearby "days" make it partial
+- #65's check for an ad offering remote work skipped any "sentence" that also said "days",
+  to leave out "2 days remote a week". But benefits lists lose their bullets and become one
+  long sentence, so "20 paid vacation days ... Opportunity to work remotely" (JustMarkets,
+  location "Europe") was not counted as remote and the job was dropped.
+- Now only words within ~50 characters of the remote phrase can make it occasional or
+  partial ("work remotely up to 3 days per week" still doesn't count).
+- Replayed over 44 stored ads: one more counts as remote, correctly (Orcrist: "Remote-first,
+  Germany-wide").
+
 ## v0.33.3 — #65 [fix][filter] Count unlabelled country-wide jobs as remote when the ad says so
 - A job whose board gives no work mode and only a country or region as location
   ("Germany") was treated as an office job outside Berlin and dropped, even when the ad
