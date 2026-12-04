@@ -310,12 +310,16 @@ The model doesn't invent a number: it rates the criteria in `criteria:` (1 to 5 
 `role`, `skills`, `seniority`, `gaps`, `wishes`; default `[role, skills]`) on fixed
 scales, and yojobs computes the score (fit criteria averaged, `wishes` multiplies, so a
 job that conflicts with your wishes stays low). `cv/wishes.md` is only used when
-`wishes` is in the list. This gives the same result run after run. To try other
+`wishes` is in the list. By default Ollama unloads the model after each answer
+(`keep_alive: 0`), so every ad is computed from scratch and the same ad gets the same
+score run after run; with the model kept loaded (e.g. `keep_alive: 5m`, about twice as
+fast) gpt-oss resumes from the previous prompt's cache and can rate the same ad
+differently. To try other
 criteria for one run: `--match <ad> --criteria skills,seniority,gaps,wishes`.
 
 Each new job then gets a line like `CV match 83% · role: good · skills: strong · strong: … · gaps: …`
 plus a one-line summary, and the email lists the best matches first. The score never hides a job. Only
-jobs about to be emailed are scored (~15–20 s each on an M2), each one once; jobs
+jobs about to be emailed are scored (~40 s each on an M2), each one once; jobs
 without ad text get no score. If Ollama isn't running, the email just has no scores.
 
 ### Scoring one job ad: `--match`
