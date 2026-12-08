@@ -4,6 +4,12 @@ One version per merged pull request, tagged `vX.Y.Z` on its merge commit.
 `[feat]` raises the minor version (0.5.0 → 0.6.0); `[fix]`, `[docs]`, `[chore]` and
 other types raise the patch version (0.5.0 → 0.5.1).
 
+## v0.35.1 — #70 [fix][filter] Accept a city named in the ad's Location: line
+- ICEYE's "Engineering Manager - Platform Engineering" was dropped: Ashby lists it only in
+  Espoo (hybrid), while the ad says "Location: Espoo, Finland / Berlin, Germany".
+- On-site / hybrid jobs now also pass when a short `Location:` / `Office:` / `Standort:` line
+  in the ad names one of your `onsite_cities`. Cities mentioned in prose don't count.
+
 ## v0.35.0 — #69 [feat][email] Kununu and Glassdoor review links for each job
 - Each job in the email gets a `Reviews: Kununu · Glassdoor` line with search links for the
   company (legal forms such as GmbH, Inc. or SAS are left out of the search).

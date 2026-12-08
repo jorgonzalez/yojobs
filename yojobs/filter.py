@@ -13,7 +13,8 @@ A profile in config.yaml supports:
   match_in: where any_of/all_of are searched: title, description, tags, company.
   exclude_in: where none_of is searched (default: same as match_in).
   min_score: minimum number of distinct any_of matches (default 1).
-  onsite_cities: on-site/hybrid jobs are only kept in these places (e.g. Berlin).
+  onsite_cities: on-site/hybrid jobs are only kept in these places (e.g. Berlin), named in
+             the job's location or in a "Location:" line of the ad.
   remote_regions: remote jobs are kept if their location (where you may live)
              mentions one of these, or is empty / plain "Remote". "USA Only",
              "Remote - UK" or "Cork, Ireland" are dropped, and so are jobs whose
@@ -106,6 +107,18 @@ def remote_by_ad(job: Job, regions: List[str]) -> bool:
         and workmode.remote_offered(job.description)
 
 
+# a "Location: Espoo, Finland / Berlin, Germany" line in the ad (ICEYE on Ashby: the board's
+# location field names only the first office); a short line, so prose doesn't count
+_AD_LOCATION = re.compile(
+    r"^[ \t]*[-•*·]?[ \t]*(?:job[ \t]+|office[ \t]+|work[ \t]+)?(?:locations?|offices?|standorte?|arbeitsort|einsatzort)"
+    r"[ \t]*:[ \t]*(.{1,120})$", re.IGNORECASE | re.MULTILINE)
+
+
+def ad_locations(text: str) -> List[str]:
+    """The values of "Location:" lines in the ad text."""
+    return [m.strip() for m in _AD_LOCATION.findall(text or "")]
+
+
 def place_ok(job: Job, profile: dict) -> bool:
     """On-site/hybrid jobs: only in `onsite_cities` (e.g. Berlin).
     Remote jobs: the location (= where you may live) must be an allowed region, and the
@@ -114,6 +127,8 @@ def place_ok(job: Job, profile: dict) -> bool:
     regions = profile.get("remote_regions") or profile.get("location_any") or []
     if cities and _hits(cities, job.location):
         return True  # any work mode is fine in your city
+    if cities and any(_hits(cities, loc) for loc in ad_locations(job.description)):
+        return True  # the board names another office, the ad's "Location:" line names your city
     if is_remote(job) or remote_by_ad(job, regions):
         if workmode.office_required(job.description):
             # labelled remote, but the ad asks for office days: hybrid, so the office must be
