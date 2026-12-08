@@ -6,11 +6,13 @@ The SMTP password is read from the macOS Keychain, never from config:
 from __future__ import annotations
 
 import html
+import re
 import smtplib
 import ssl
 import subprocess
 from email.message import EmailMessage
 from typing import List, Sequence, Tuple
+from urllib.parse import quote_plus
 
 from .models import Job
 
@@ -52,6 +54,33 @@ def match_line(m: dict) -> str:
     return " · ".join(parts)
 
 
+# legal forms add nothing to a review search and can hide the company ("Ada Health GmbH" -> "Ada Health")
+_LEGAL_FORM = re.compile(
+    r"[\s,]+(gmbh|ag|se|kg|kgaa|ug|mbh|co\.?|& co\.? kg|ltd\.?|limited|inc\.?|llc|plc|bv|b\.v\.|sa|s\.a\.|"
+    r"sas|sarl|srl|s\.r\.l\.|oy|ab|as|a/s|aps|nv|n\.v\.|corp\.?|corporation|gbr|e\.v\.)\.?$", re.I)
+
+
+def review_name(company: str) -> str:
+    """The company name without legal forms, for a review-site search."""
+    name = " ".join(company.split())
+    while True:
+        shorter = _LEGAL_FORM.sub("", name).strip(" ,&")
+        if shorter == name or not shorter:
+            return name
+        name = shorter
+
+
+def review_links(company: str) -> List[Tuple[str, str]]:
+    """[(site, search URL)] for the company's employer reviews. yojobs never opens these pages (both sites
+    block scripts); they are links for the reader's own browser."""
+    name = review_name(company or "")
+    if not name:
+        return []
+    q = quote_plus(name)
+    return [("Kununu", f"https://www.kununu.com/de/search?q={q}"),
+            ("Glassdoor", f"https://www.glassdoor.de/Search/results.htm?keyword={q}")]
+
+
 def _match_html(m: dict) -> str:
     score = m["score"]
     color = ("#15803d", "#dcfce7") if score >= 75 else ("#a16207", "#fef9c3") if score >= 50 else ("#6b7280", "#f3f4f6")
@@ -80,6 +109,9 @@ def render(jobs: List[Job], stats: Sequence[Tuple[str, str, str]],
         lines += [f"[{j.score}] {j.title}{note}", f"    {meta}", f"    matched: {', '.join(j.matched)}"]
         if j.match:
             lines += [f"    {match_line(j.match)}"] + ([f"    {j.match['summary']}"] if j.match.get("summary") else [])
+        reviews = review_links(j.company)
+        if reviews:
+            lines += ["    reviews: " + " · ".join(f"{site} {url}" for site, url in reviews)]
         lines += [f"    {j.url}", ""]
         e = html.escape
         rows.append(
@@ -91,7 +123,11 @@ def render(jobs: List[Job], stats: Sequence[Tuple[str, str, str]],
             f'<div style="font-size:13px;color:#555;margin-top:2px">{e(meta)}</div>'
             f'<div style="font-size:12px;color:#888;margin-top:2px">{e(", ".join(j.matched))}'
             + (f' · <span style="color:#b45309">{e("; ".join(j.notes))}</span>' if j.notes else "")
-            + '</div>' + (_match_html(j.match) if j.match else "") + '</td></tr>'
+            + '</div>' + (_match_html(j.match) if j.match else "")
+            + (f'<div style="font-size:12px;color:#888;margin-top:4px">Reviews: '
+               + " · ".join(f'<a href="{e(url)}" style="color:#2550c0">{e(site)}</a>' for site, url in reviews)
+               + '</div>' if reviews else "")
+            + '</td></tr>'
         )
 
     problems = [(n, m) for n, s, m in stats if s == "ERROR"]  # planned skips (runs_per_day) are not problems
