@@ -241,6 +241,10 @@ the Jungle, many company sites). At most 10 ads per run, with pauses; a site ans
 403/429 isn't asked again that run. When the ad can't be read, the job is kept and marked
 "<word> not verified" in the email.
 
+Each job also gets a `Reviews: Kununu · Glassdoor` line: search links for the company's
+employer reviews (legal forms such as GmbH or Inc. left out). yojobs never opens these pages,
+since both sites block scripts; you open them in your own browser.
+
 On-site / hybrid jobs get a work-mode hint next to the location, e.g.
 `Berlin (hybrid · 2-3 office days/week)`. It comes from the job board when it states
 the mode (Greenhouse, Lever, Ashby, StartupMap), otherwise from the ad text in English

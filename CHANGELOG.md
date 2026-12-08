@@ -4,6 +4,12 @@ One version per merged pull request, tagged `vX.Y.Z` on its merge commit.
 `[feat]` raises the minor version (0.5.0 → 0.6.0); `[fix]`, `[docs]`, `[chore]` and
 other types raise the patch version (0.5.0 → 0.5.1).
 
+## v0.35.0 — #69 [feat][email] Kununu and Glassdoor review links for each job
+- Each job in the email gets a `Reviews: Kununu · Glassdoor` line with search links for the
+  company (legal forms such as GmbH, Inc. or SAS are left out of the search).
+- Links only: both sites block scripts (Kununu answers with an empty bot challenge, Glassdoor
+  with a Cloudflare captcha) and have no public API, so yojobs doesn't fetch ratings.
+
 ## v0.34.1 — #68 [fix][matching] Same ad, same CV score: unload the model after each answer
 - The same ad got very different CV matches (Finom: 25%, 65%, then 8%). Cause: with the
   model kept loaded, Ollama resumes a new prompt from a cache checkpoint of the previous one
