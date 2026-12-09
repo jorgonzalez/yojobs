@@ -4,6 +4,12 @@ One version per merged pull request, tagged `vX.Y.Z` on its merge commit.
 `[feat]` raises the minor version (0.5.0 → 0.6.0); `[fix]`, `[docs]`, `[chore]` and
 other types raise the patch version (0.5.0 → 0.5.1).
 
+## v0.35.2 — #71 [fix][log] Say what happened to each CV-scored near miss
+- The log showed "CV match 1/2: …: 4%" for near misses without saying they were near misses
+  or why they weren't emailed. Now a header line ("CV match of 2 new near misses (emailed only
+  from 75%)") and one outcome line per job, e.g. "near miss Acme Bank — Lead .Net Engineer
+  (no Kubernetes in the ad): CV match 4% < 75% → not emailed, kept for the weekly summary".
+
 ## v0.35.1 — #70 [fix][filter] Accept a city named in the ad's Location: line
 - ORBITEX's "Engineering Manager - Platform Engineering" was dropped: Ashby lists it only in
   Tampere (hybrid), while the ad says "Location: Tampere, Finland / Berlin, Germany".
