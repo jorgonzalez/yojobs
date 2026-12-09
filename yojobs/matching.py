@@ -292,12 +292,28 @@ def strong_near_misses(near: List[Tuple[Job, str]], cfg: dict, root: Path, db: s
     if not s["enabled"] or limit <= 0 or per_run <= 0:
         return []
     todo = [(j, r) for j, r in near if j.description and not skip(j)][:per_run]
+    if todo:
+        say(f"CV match of {len(todo)} new near miss{'es' if len(todo) != 1 else ''} "
+            f"(emailed only from {limit}%)")
     try:
         score_jobs([j for j, _ in todo], {**cfg, "matching": {**s, "max_jobs_per_run": per_run}}, root, db)
     except Exception as exc:
         note(f"CV match of near misses failed: {type(exc).__name__}: {exc}")
         return []
+    for j, reason in todo:
+        say(near_miss_outcome(j, reason, limit))
     return [(j, r) for j, r in todo if (j.match or {}).get("score", -1) >= limit]
+
+
+def near_miss_outcome(job: Job, reason: str, limit: int) -> str:
+    """The log line saying what happened to a scored near miss."""
+    who = f"{job.company} — {job.title[:60]}" if job.company else job.title[:60]
+    score = (job.match or {}).get("score")
+    if score is None:
+        return f"  near miss {who} ({reason}): no CV match → not emailed, kept for the weekly summary"
+    if score >= limit:
+        return f"  near miss {who} ({reason}): CV match {score}% ≥ {limit}% → emailed with the matches"
+    return f"  near miss {who} ({reason}): CV match {score}% < {limit}% → not emailed, kept for the weekly summary"
 
 
 def by_score(jobs: List[Job]) -> List[Job]:
