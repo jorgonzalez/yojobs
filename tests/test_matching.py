@@ -204,6 +204,20 @@ class CvFiles(Base):
         s["cv_file"] = "Missing.pdf"  # a named file that isn't there: no CV, not another file
         self.assertEqual(matching.load_cv(self.root, s)[0], None)
 
+class NearMissOutcome(unittest.TestCase):
+    def test_lines(self):
+        j = job("Lead .Net Engineer – Autobahn Platform")
+        j.company = "Deutsche Bank"
+        j.match = {"score": 4}
+        self.assertEqual(matching.near_miss_outcome(j, "no Kubernetes in the ad", 75),
+                         "  near miss Deutsche Bank — Lead .Net Engineer – Autobahn Platform (no Kubernetes in the ad):"
+                         " CV match 4% < 75% → not emailed, kept for the weekly summary")
+        j.match = {"score": 80}
+        self.assertIn("CV match 80% ≥ 75% → emailed with the matches", matching.near_miss_outcome(j, "x", 75))
+        j.match = None
+        self.assertIn("no CV match → not emailed", matching.near_miss_outcome(j, "x", 75))
+
+
 class StrongNearMisses(Base):
     """Near misses with a high CV match are emailed right away (strong_near_misses)."""
     def pick(self, near, cfg=ROOT_CFG, answer=ANSWER, skip=lambda j: False):
