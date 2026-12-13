@@ -2,7 +2,8 @@
 
 Job boards often label a job only broadly ("Remote, Europe") while the ad narrows it:
 "Our preference is for this role to be based either in-office or remote in the UK",
-"Candidates must be located in the US", "Remote (UK only)". `lives_elsewhere()` finds
+"Candidates must be located in the US", "Remote (UK only)", "remote-first within Canada",
+"legally entitled to work in Canada". `lives_elsewhere()` finds
 such phrases and says whether they name only places outside the allowed ones.
 
 Only phrases about where the candidate or the role must be count. "Headquartered in
@@ -42,7 +43,8 @@ _PLACE = re.compile(rf"(?<!\w)(?:(?i:{_alternatives(_NAMES)})|{_alternatives(_AB
 _WHERE = r"(?:located|based|living|resident|residing|reside|live|work(?:ing)?)"
 # a phrase that says where the candidate / the role must be; the place follows it
 _LEAD_IN = re.compile(
-    r"\bremote(?:ly)?\s+(?:in|from|within)\b"
+    r"\bremote(?:ly|[\s-]+first)?\s+(?:in|from|within)\b"
+    r"|\b(?:legally\s+)?(?:entitled|eligible|authori[sz]ed|permitted)\s+to\s+(?:live\s+and\s+)?work\s+(?:in|within)\b"
     rf"|\b(?:must|need(?:s)?\s+to|should|required\s+to|ha(?:s|ve)\s+to)\s+(?:be\s+)?{_WHERE}\s+(?:in|within|from)\b"
     rf"|\b(?:candidates?|applicants?|you)\s+(?:who\s+are\s+|must\s+be\s+|should\s+be\s+)?{_WHERE}\s+(?:in|within)\b"
     rf"|\byou(?:'ll|\s+will)\s+be\s+{_WHERE}\s+(?:in|from|out\s+of)\b"
