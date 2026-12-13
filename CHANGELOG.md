@@ -4,6 +4,13 @@ One version per merged pull request, tagged `vX.Y.Z` on its merge commit.
 `[feat]` raises the minor version (0.5.0 → 0.6.0); `[fix]`, `[docs]`, `[chore]` and
 other types raise the patch version (0.5.0 → 0.5.1).
 
+## v0.35.3 — #72 [fix][filter] Catch "remote-first within" and "entitled to work in" limits
+- Carbon60's "Reliability Architect/Pod Lead" (stapply bamboohr, location just "Remote") was emailed,
+  but its ad says "remote-first within Canada" and "legally entitled to work in Canada".
+- The residence check now also reads "remote-first in/within …" and "(legally) entitled / eligible /
+  authorised / permitted to (live and) work in …". An allowed place in any limit still keeps the job
+  ("eligible to work in the EU").
+
 ## v0.35.2 — #71 [fix][log] Say what happened to each CV-scored near miss
 - The log showed "CV match 1/2: …: 4%" for near misses without saying they were near misses
   or why they weren't emailed. Now a header line ("CV match of 2 new near misses (emailed only
