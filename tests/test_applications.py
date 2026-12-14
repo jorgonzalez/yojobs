@@ -123,3 +123,60 @@ class Weekly(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+STAGED = {"applications": [
+    {"company": "Umbrella Technologies", "title": "Lead Tech SRE", "applied": "2026-11-02", "status": "rejected",
+     "updated": "2026-11-20", "stages": ["2026-11-20 rejection", "2026-11-02 application received",
+                                         {"date": date(2026, 11, 10), "stage": "interview invite"}]},
+    {"company": "Hooli", "title": "DevOps Chapter Lead", "applied": "2026-11-03", "status": "rejected",
+     "stages": ["2026-11-03 rejection"]},
+    {"company": "Globex", "title": "SRE Team Lead", "applied": "2026-12-02", "status": "applied"},
+    {"company": "Acme", "title": "Platform Lead", "applied": "2026-12-08", "status": "interview",
+     "updated": "2026-12-10", "stages": ["2026-12-10 recruiter call"]},
+]}
+
+
+class Stages(unittest.TestCase):
+    def test_parsed_and_sorted(self):
+        apps = ap.entries(STAGED)
+        self.assertEqual(apps[0]["stages"], ["2026-11-02 application received", "2026-11-10 interview invite",
+                                             "2026-11-20 rejection"])
+        self.assertEqual(ap.last_stage(apps[0]), "rejection (20 Nov)")
+        self.assertEqual(ap.last_stage(apps[2]), "applied")                  # no stages: the status
+
+    def test_interviewed(self):
+        apps = ap.entries(STAGED)
+        self.assertEqual([ap.interviewed(a) for a in apps], [True, False, False, True])
+
+    def test_summary_and_report(self):
+        apps = ap.entries(STAGED)
+        s = ap.summary(apps, today=date(2026, 12, 14))
+        self.assertEqual(ap.summary_line(s),
+                         "Since 2 Nov: 4 applications — 1 applied, 1 interview, 2 rejected (1 to follow up)")
+        self.assertEqual(ap.interview_line(s), "Reached an interview or more: 2 of 4 (50%)")
+        lines = ap.report(apps, today=date(2026, 12, 14))
+        self.assertTrue(lines[3].startswith("applied"))
+        self.assertIn("Umbrella Technologies", lines[4])
+        self.assertIn("rejection (20 Nov)", lines[4])
+        self.assertEqual(ap.report([]), ["No applications recorded yet"])
+
+    def test_status_change_adds_a_stage(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "applications.yaml"
+            ap.add(path, "Acme", "Platform Lead", "https://acme/1", today=date(2026, 12, 2))
+            ap.set_status(path, "https://acme/1", "interview", today=date(2026, 12, 9))
+            saved = yaml.safe_load(path.read_text())["applications"][0]
+        self.assertEqual(saved["stages"], ["2026-12-02 applied", "2026-12-09 interview"])
+
+    def test_weekly_counts(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            store = Store(Path(tmp) / "db.sqlite")
+            apps = ap.entries(STAGED)
+            _, text, body, _ = weekly.build(History(store.db), {}, apps=ap.overview(apps, date(2026, 12, 14)),
+                                            apps_summary=ap.summary(apps, date(2026, 12, 14)))
+            store.db.close()
+        self.assertIn("Since 2 Nov: 4 applications — 1 applied, 1 interview, 2 rejected", text)
+        self.assertIn("Reached an interview or more: 2 of 4 (50%)", text)
+        self.assertIn("<h3", body)
+        self.assertIn("Reached an interview or more", body)

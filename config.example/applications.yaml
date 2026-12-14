@@ -9,4 +9,7 @@ applications: []
 #    applied: 2026-12-02
 #    status: interview
 #    updated: 2026-12-09     # when the status last changed (default: applied)
+#    stages:                 # what happened, oldest first
+#      - 2026-12-02 application received
+#      - 2026-12-09 interview invite
 #    notes: first call with the recruiter on 9 Dec
