@@ -103,6 +103,7 @@ To update yojobs later: `git pull` in the yojobs folder, then
 | `sources.yaml` | which portals are on/off, and their options |
 | `searches.yaml` | LinkedIn/Indeed search terms × places |
 | `companies.yaml` | company career pages, by hiring system |
+| `applications.yaml` | optional: the jobs you applied to and their status ([Your applications](#your-applications-optional)) |
 | `matching.yaml` | optional CV match with a local AI model (off by default) |
 
 Every `.yaml` file in `config/` is read; the same setting in two files is an error.
@@ -129,6 +130,7 @@ the Keychain entry `yojobs-smtp` for your `username`.
 .venv/bin/python -m yojobs --email              # email jobs not sent before, then remember them
 .venv/bin/python -m yojobs --email --days 30    # catch-up email for the last month
 .venv/bin/python -m yojobs --weekly             # preview the weekly summary (add --email to send it)
+.venv/bin/python -m yojobs --applications       # your applications (--applied <link>, --set-status <link> <status>)
 ```
 
 Preview mode prints matches sorted by score, then date, and marks jobs not emailed yet
@@ -298,6 +300,24 @@ Real runs (`--email` and scheduled runs) keep a small history in `seen.sqlite`:
   one warning, and every board that failed during the week is listed in the weekly
   email. So is every board that answers but has had no jobs at all for 30+ days
   (the company may have moved to another system and left the old board up, empty).
+
+## Your applications (optional)
+
+`config/applications.yaml` (personal, git-ignored; example in `config.example/`) lists the jobs
+you applied to: company, title, link, `applied` date, `status` (applied, interview, offer,
+rejected, withdrawn, no answer), `updated` (when the status last changed) and notes. Edit it by
+hand, or:
+
+```sh
+.venv/bin/python -m yojobs --applied <link>               # title + company from yojobs' records
+.venv/bin/python -m yojobs --applied <link> --company "Acme" --title "Platform Lead"
+.venv/bin/python -m yojobs --set-status <link> interview  # or the company name instead of the link
+.venv/bin/python -m yojobs --applications                 # list them
+```
+
+A new match you already applied to gets "⚠ you applied 2 Dec (rejected)" in the email (same
+link, or same company with the same or a similar title). The weekly email lists the open
+applications, with "follow up?" after 10 days without a status change.
 
 ## CV match (optional)
 
