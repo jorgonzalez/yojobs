@@ -4,6 +4,13 @@ One version per merged pull request, tagged `vX.Y.Z` on its merge commit.
 `[feat]` raises the minor version (0.5.0 → 0.6.0); `[fix]`, `[docs]`, `[chore]` and
 other types raise the patch version (0.5.0 → 0.5.1).
 
+## v0.38.0 — #75 [feat][weekly] List company boards with no jobs for 30+ days
+- Failing boards were already listed; a board that answers but stays empty (the company moved
+  to another system and left the old board up) did nothing, silently.
+- The companies source records since when each board has had no jobs (`empty_boards` in the
+  meta table; cleared when jobs come back or the board leaves the config). The weekly email
+  lists boards empty for 30+ days. Idea from career-ops' empty-boards check.
+
 ## v0.37.0 — #74 [feat][dedupe] Don't email another company's copy of an ad
 - "ScoutFox24 Vergleichsportale UG" listed Scout24's "Lead Platform Engineer" on StepStone with
   Scout24's own text; yojobs emailed it as a new job (company names differ).

@@ -238,6 +238,20 @@ class History:
     def mark_weekly_sent(self, today: date) -> None:
         self.set("weekly_sent_on", today.isoformat())
 
+    def empty_boards(self, days: int = 30, now: Optional[datetime] = None) -> List[dict]:
+        """Company boards that have had no jobs at all for `days` or more, oldest first
+        (recorded by the companies source under "empty_boards")."""
+        now = now or datetime.now(timezone.utc)
+        out = []
+        for board, since in (self.get("empty_boards", {}) or {}).items():
+            try:
+                age = (now - datetime.fromisoformat(since)).days
+            except (TypeError, ValueError):
+                continue
+            if age >= days:
+                out.append(dict(board=board, since=since, days=age))
+        return sorted(out, key=lambda b: -b["days"])
+
     def week_stats(self, days: int = 7) -> dict:
         since = (datetime.now(timezone.utc) - timedelta(days=days)).isoformat()
         runs = self.db.execute("SELECT COUNT(DISTINCT run_at) FROM source_runs WHERE run_at >= ?", (since,)).fetchone()[0]
@@ -262,4 +276,4 @@ class History:
         for p in parts:
             p["runs"] = runs_per_source.get(p["source"], p["failed"])
         return dict(runs=runs, emailed=emailed, jobs_per_run=round(per_run or 0), sources=sources,
-                    parts=parts, alerted=self.get("alerted_sources", []))
+                    parts=parts, alerted=self.get("alerted_sources", []), empty=self.empty_boards())

@@ -294,7 +294,8 @@ Real runs (`--email` and scheduled runs) keep a small history in `seen.sqlite`:
 - **Company boards** are checked one by one: a board that fails `failed_runs` runs
   in a row (e.g. 404 because the company moved to another hiring system) triggers
   one warning, and every board that failed during the week is listed in the weekly
-  email.
+  email. So is every board that answers but has had no jobs at all for 30+ days
+  (the company may have moved to another system and left the old board up, empty).
 
 ## CV match (optional)
 
