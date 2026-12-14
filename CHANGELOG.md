@@ -4,6 +4,14 @@ One version per merged pull request, tagged `vX.Y.Z` on its merge commit.
 `[feat]` raises the minor version (0.5.0 → 0.6.0); `[fix]`, `[docs]`, `[chore]` and
 other types raise the patch version (0.5.0 → 0.5.1).
 
+## v0.40.0 — #77 [feat][applications] Track your applications in config/applications.yaml
+- New `config/applications.yaml` (personal) and `applications.py`: company, title, link, applied,
+  status (applied | interview | offer | rejected | withdrawn | no answer), updated, notes.
+- `--applied <link>` (title + company from yojobs' records, or `--company` / `--title`),
+  `--set-status <link|company> <status>`, `--applications`.
+- A new match you applied to gets "⚠ you applied 2 Dec (rejected)"; the weekly email lists open
+  applications, with "follow up?" after 10 days without news. Idea from career-ops' tracker.
+
 ## v0.39.0 — #76 [feat][weekly] Leave closed ads out of the weekly near misses
 - Near misses can be days or weeks old. New `liveness.py` asks the hiring system's public API
   whether the ad is still listed: Greenhouse / Lever (404 = gone), Ashby / Personio (board no

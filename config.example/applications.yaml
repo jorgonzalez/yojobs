@@ -1,0 +1,12 @@
+# Your job applications (personal). yojobs marks new matches you already applied to,
+# and the weekly email lists the open ones ("follow up?" after 10 days without news).
+# Edit by hand, or: --applied <link> / --set-status <link> <status> / --applications
+# status: applied | interview | offer | rejected | withdrawn | no answer
+applications: []
+#  - company: Acme GmbH
+#    title: Platform Team Lead
+#    url: https://jobs.ashbyhq.com/acme/...
+#    applied: 2026-12-02
+#    status: interview
+#    updated: 2026-12-09     # when the status last changed (default: applied)
+#    notes: first call with the recruiter on 9 Dec
