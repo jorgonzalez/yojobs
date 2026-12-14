@@ -241,6 +241,11 @@ the Jungle, many company sites). At most 10 ads per run, with pauses; a site ans
 403/429 isn't asked again that run. When the ad can't be read, the job is kept and marked
 "<word> not verified" in the email.
 
+A job whose ad states its level gets a note next to the matched words: `⚠ IC role (no reports)`
+("This is an individual-contributor role", "no people management responsibilities") or
+`⚠ manages managers` ("leading leaders", "managing Engineering Managers", "through the Team Leads").
+Only explicit wording counts, and it is a note, never a filter.
+
 Each job also gets a `Reviews: Kununu · Glassdoor` line: search links for the company's
 employer reviews (legal forms such as GmbH or Inc. left out). yojobs never opens these pages,
 since both sites block scripts; you open them in your own browser.
