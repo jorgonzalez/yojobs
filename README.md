@@ -371,6 +371,11 @@ more than 65% of their words (bracketed parts count when both titles have them).
 drops legal suffixes (GmbH, Inc, B.V....), gender tags like (m/w/d), location tails like
 "- Remote, Germany", and expands Sr/Jr/Mgr.
 
+Copies of another company's ad aren't emailed either (`copy` in the log): the same title
+under another company name whose ad keeps naming the original company (a reposter put
+Scout24's "Lead Platform Engineer" on StepStone with "Why Scout24?…"), or a similar title
+with mostly the same ad text. The ad text of emailed jobs is kept for this comparison.
+
 After an `--email` run, the log lists every match with what happened to it, then a summary,
 so "emailed 0 new of 2 matches" explains itself:
 
