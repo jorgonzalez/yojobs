@@ -4,6 +4,14 @@ One version per merged pull request, tagged `vX.Y.Z` on its merge commit.
 `[feat]` raises the minor version (0.5.0 → 0.6.0); `[fix]`, `[docs]`, `[chore]` and
 other types raise the patch version (0.5.0 → 0.5.1).
 
+## v0.39.0 — #76 [feat][weekly] Leave closed ads out of the weekly near misses
+- Near misses can be days or weeks old. New `liveness.py` asks the hiring system's public API
+  whether the ad is still listed: Greenhouse / Lever (404 = gone), Ashby / Personio (board no
+  longer lists it; one request per board). Anything unclear or another site keeps the job.
+- The weekly email leaves closed ones out ("N more already closed, not listed") and marks them
+  done. First trial: 6 of 9 checkable near misses from 17 Nov were already closed.
+- Idea from career-ops' liveness check.
+
 ## v0.38.0 — #75 [feat][weekly] List company boards with no jobs for 30+ days
 - Failing boards were already listed; a board that answers but stays empty (the company moved
   to another system and left the old board up) did nothing, silently.
