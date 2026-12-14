@@ -37,6 +37,7 @@ import random
 import re
 import time
 import xml.etree.ElementTree as ET
+from datetime import datetime, timezone
 
 from ..enrich import Blocked, fetch_page, next_stream
 from ..http import get_bytes, get_json
@@ -57,6 +58,7 @@ def gh_host(url_or_region: str) -> str:
 LEVER = "https://api.lever.co/v0/postings/{}"
 LEVER_EU = "https://api.eu.lever.co/v0/postings/{}"
 ASHBY = "https://api.ashbyhq.com/posting-api/job-board/{}"
+EMPTY_KEY = "empty_boards"   # meta: {"ats:board": when it was first seen with no jobs (UTC ISO)}
 
 
 def _mode(value):
@@ -415,6 +417,9 @@ def fetch(cfg, since):
     boards = cfg.get("boards") or []
     jobs, failed = [], []
     problems = cfg.get("_problems")  # list provided by the runner: (board, error) per failed board
+    state = cfg.get("_state")        # History (meta table); tests may leave it out
+    empty = dict(state.get(EMPTY_KEY, {}) if state is not None else {})
+    now = datetime.now(timezone.utc).isoformat(timespec="seconds")
     for n, entry in enumerate(boards, 1):
         ats, _, board = str(entry).partition(":")
         say(f"    companies {n}/{len(boards)}: {board} ({ats})")
@@ -446,8 +451,16 @@ def fetch(cfg, since):
             continue
         for job in found:
             job.tags = [f"{ats}:{board}"]
+        # a board answering with no jobs at all: the company may have moved to another system
+        if found:
+            empty.pop(str(entry), None)
+        else:
+            empty.setdefault(str(entry), now)
         jobs.extend(found)
         time.sleep(0.3)
     if failed:
         say(f"    companies: {len(failed)} boards failed: {', '.join(failed)}")
+    if state is not None:
+        configured = {str(b) for b in boards}
+        state.set(EMPTY_KEY, {b: since for b, since in empty.items() if b in configured})
     return jobs
