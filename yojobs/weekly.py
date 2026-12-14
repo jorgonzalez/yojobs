@@ -17,6 +17,7 @@ import html
 from datetime import datetime
 from typing import List, Tuple
 
+from . import applications
 from .history import History
 from .store import norm_company, similar_titles
 from .mailer import _match_html, match_line
@@ -77,14 +78,15 @@ def _one_per_job(near: List[dict]) -> Tuple[List[dict], List[dict]]:
 
 
 def build(history: History, cfg: dict, score=None, searches=None, discoveries=None,
-          keep=None, flag=None, is_open=None, apps=None) -> Tuple[str, str, str, List[str]]:
+          keep=None, flag=None, is_open=None, apps=None, apps_summary=None) -> Tuple[str, str, str, List[str]]:
     """-> (subject, text, html, near-miss urls done). `keep(near)` re-checks a stored near
     miss against today's rules; dropped ones and repeats aren't listed or scored, but are
     returned with the listed ones, so they're marked done too. `score(near)` may add a CV
     match ("match") to near misses; scored ones are then listed best first. `flag(company)`
     may return a label (company_lists, action: warn) shown with the near miss. `is_open(url)` (liveness)
     says whether the ad is still listed: False drops it (marked done), None keeps it. `apps` is
-    applications.overview(): the open applications are listed, with "follow up?" when quiet."""
+    applications.overview(): the open applications are listed, with "follow up?" when quiet;
+    `apps_summary` (applications.summary()) adds the counts above them."""
     st = history.week_stats()
     near = history.pending_near_misses() if cfg.get("near_misses", True) else []
     dropped = [n for n in near if keep and not keep(n)]
@@ -119,6 +121,10 @@ def build(history: History, cfg: dict, score=None, searches=None, discoveries=No
          f"{st['emailed']} jobs emailed.", ""]
     if broken:
         t += ["Sources with problems: " + ", ".join(s["source"] for s in broken), ""]
+    counts = [applications.summary_line(apps_summary), applications.interview_line(apps_summary)] \
+        if apps_summary and apps_summary["total"] else []
+    if counts:
+        t += counts + ([""] if not apps["open"] else [])
     if apps["open"]:
         t += [f"Open applications ({len(apps['open'])})" + _closed_text(apps["closed"]) + ":"]
         t += [f"  - {a['company']} — {a['title']}: {a['status']} since {_short_day(a['updated'])}"
@@ -183,6 +189,8 @@ def build(history: History, cfg: dict, score=None, searches=None, discoveries=No
         f'per run, <b>{st["emailed"]}</b> jobs emailed.</p>'
         + (f'<p style="font-size:13px;color:#9a3412">Sources with problems: '
            f'{e(", ".join(s["source"] for s in broken))}</p>' if broken else "")
+        + (f'<h3 style="font-size:15px;margin:18px 0 4px">Applications</h3><p style="font-size:13px;margin:0 0 6px">'
+           + "<br>".join(e(c) for c in counts) + "</p>" if counts else "")
         + (f'<h3 style="font-size:15px;margin:18px 0 4px">Open applications ({len(apps["open"])})</h3>'
            + (f'<p style="font-size:12px;color:#666;margin:0 0 6px">{e(_closed_text(apps["closed"]).strip(" ()"))}</p>'
               if apps["closed"] else "")
