@@ -14,7 +14,7 @@ from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 from . import filter as jobfilter
-from . import __version__, company_lists, enrich, logs, mailer, matching, rolelevel, weekly, workmode
+from . import __version__, company_lists, enrich, liveness, logs, mailer, matching, rolelevel, weekly, workmode
 from .history import History, SourceRun
 from . import progress
 from .progress import note, say, step
@@ -181,7 +181,8 @@ def send_weekly(args, cfg: dict, store: Store) -> int:
     subject, text, html_body, urls = weekly.build(history, weekly_cfg, score=_near_miss_scorer(cfg, store),
                                                   searches=weekly.search_labels(cfg.get("sources") or {}),
                                                   discoveries=found, keep=keep,
-                                                  flag=lambda company: company_lists.flag(cfg, company))
+                                                  flag=lambda company: company_lists.flag(cfg, company),
+                                                  is_open=liveness.Checker().is_open)
     if not args.email:
         print(subject + "\n\n" + text)
         return 0
