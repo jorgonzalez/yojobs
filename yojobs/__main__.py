@@ -228,17 +228,22 @@ def match_report(outcomes, emailed: bool = True) -> list[str]:
             via = [] if title == j.title else [f'as "{title[:60]}"']
             via += [] if source == j.source else [f"from {source}"]
             why = f"already sent {_day(first_seen)}" + (f" ({', '.join(via)})" if via else "")
+        elif kind == "copy":
+            company, _, day = first_seen.partition("|")
+            when = f"sent {_day(day)}" if day else "in this run"
+            why = f'same ad as {company[:40]}\'s "{title[:50]}" ({source}, {when}); not emailed'
         else:
             why = f'same job as "{title[:60]}" ({source}) in this run'
         rows.append((kind, what, why))
     width = max((len(what) for _, what, _ in rows), default=0)  # line up the "→" column
     for kind, what, why in rows:
         lines.append(f"    {kind:9}  {what:{width}}  → {why}" if why else f"    {kind:9}  {what}")
-    count = {k: sum(1 for _, kind, _ in outcomes if kind == k) for k in ("new", "sent", "duplicate")}
-    dup = count["duplicate"]
+    count = {k: sum(1 for _, kind, _ in outcomes if kind == k) for k in ("new", "sent", "duplicate", "copy")}
+    dup, copies = count["duplicate"], count["copy"]
     lines.append(f"  summary: {len(outcomes)} matches: {count['new']} new"
                  f"{' (emailed)' if emailed and count['new'] else ''}, "
-                 f"{count['sent']} already sent before, {dup} duplicate{'' if dup == 1 else 's'} in this run")
+                 f"{count['sent']} already sent before, {dup} duplicate{'' if dup == 1 else 's'} in this run"
+                 + (f", {copies} cop{'y' if copies == 1 else 'ies'} of another company's ad" if copies else ""))
     return lines
 
 

@@ -4,6 +4,15 @@ One version per merged pull request, tagged `vX.Y.Z` on its merge commit.
 `[feat]` raises the minor version (0.5.0 → 0.6.0); `[fix]`, `[docs]`, `[chore]` and
 other types raise the patch version (0.5.0 → 0.5.1).
 
+## v0.37.0 — #74 [feat][dedupe] Don't email another company's copy of an ad
+- "ScoutFox24 Vergleichsportale UG" listed Scout24's "Lead Platform Engineer" on StepStone with
+  Scout24's own text; yojobs emailed it as a new job (company names differ).
+- A match is now a `copy` (logged, not emailed) when an emailed job or an earlier match in the run
+  has the same title under another company and the ad names that company at least twice (and more
+  often than its own poster), or a similar title and ≥ 50% of the same 8-word runs of text.
+- `seen` gets an `ad` column (first 6000 characters of each emailed job's text).
+- Idea from career-ops' repost detection.
+
 ## v0.36.0 — #73 [feat][email] Note IC and manager-of-managers roles from the ad text
 - Titles hide the level ("Lead Platform Engineer" is an IC role at Scout24; "Tech Operations Lead"
   leads team leads at Riverty). New `rolelevel.py` reads explicit wording in the ad and adds
