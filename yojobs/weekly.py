@@ -98,11 +98,13 @@ def build(history: History, cfg: dict, score=None, searches=None, discoveries=No
     alerted = set(st["alerted"])
     broken = [s for s in st["sources"] if s["source"] in alerted]
     parts = st["parts"]
+    empty = st.get("empty") or []
 
     subject = (f"yojobs weekly: {st['runs']} runs, {st['emailed']} jobs emailed"
                + (f", {len(near)} near misses" if near else "")
                + (f", {len(broken)} source problem{'s' if len(broken) != 1 else ''}" if broken else "")
-               + (f", {len(parts)} failing board{'s' if len(parts) != 1 else ''}" if parts else ""))
+               + (f", {len(parts)} failing board{'s' if len(parts) != 1 else ''}" if parts else "")
+               + (f", {len(empty)} empty board{'s' if len(empty) != 1 else ''}" if empty else ""))
 
     # --- plain text ---
     t = [f"Last 7 days: {st['runs']} runs, ~{st['jobs_per_run']:,} jobs checked per run, "
@@ -121,6 +123,11 @@ def build(history: History, cfg: dict, score=None, searches=None, discoveries=No
     if parts:
         t += [f"Company boards that failed this week ({len(parts)}): check the jobs page, update or remove the entry:"]
         t += [f"  {p['part']:32} failed {p['failed']} of {p['runs']} runs  ({p['last_error'][:70]})" for p in parts]
+        t.append("")
+    if empty:
+        t += [f"Company boards with no jobs for 30+ days ({len(empty)}): the company may have moved to another",
+              "job system. Check its jobs page, then update or remove the entry in config/companies.yaml:"]
+        t += [f"  {b['board']:32} empty since {_since(b['since'])} ({b['days']} days)" for b in empty]
         t.append("")
     found = discoveries or []
     if found:
@@ -172,6 +179,13 @@ def build(history: History, cfg: dict, score=None, searches=None, discoveries=No
            + "".join(f'<li><b>{e(p["part"])}</b>: failed {p["failed"]} of {p["runs"]} runs '
                      f'<span style="color:#888">({e(p["last_error"][:90])})</span></li>' for p in parts)
            + "</ul>" if parts else "")
+        + (f'<h3 style="font-size:15px;margin:18px 0 4px">Company boards with no jobs for 30+ days ({len(empty)})</h3>'
+           f'<p style="font-size:12px;color:#666;margin:0 0 6px">The company may have moved to another job system. '
+           f'Check its jobs page, then update or remove the entry in config/companies.yaml.</p>'
+           f'<ul style="font-size:12px;padding-left:18px">'
+           + "".join(f'<li><b>{e(b["board"])}</b>: empty since {e(_since(b["since"]))} ({b["days"]} days)</li>'
+                     for b in empty)
+           + "</ul>" if empty else "")
         + (f'<h3 style="font-size:15px;margin:18px 0 4px">Companies with a public job board ({len(found)})</h3>'
            f'<p style="font-size:12px;color:#666;margin:0 0 6px">They hire for your profile (from your matches and '
            f'near misses). To watch them, add the board to config/companies.yaml.</p><ul style="font-size:12px;padding-left:18px">'
@@ -190,3 +204,11 @@ def build(history: History, cfg: dict, score=None, searches=None, discoveries=No
         f'<th {cell}>errors</th><th {cell}>jobs/run</th><th {cell}>matched</th><th {cell} align="left">last good run</th>'
         f'</tr>{rows}</table></div>')
     return subject, "\n".join(t), body, [n["url"] for n in near + dropped]
+
+
+def _since(iso: str) -> str:
+    """"2026-11-12T06:31:00+00:00" -> "12 Nov"."""
+    try:
+        return datetime.fromisoformat(iso).astimezone().strftime("%-d %b")
+    except (TypeError, ValueError):
+        return "?"
