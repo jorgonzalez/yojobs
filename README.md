@@ -275,7 +275,9 @@ Real runs (`--email` and scheduled runs) keep a small history in `seen.sqlite`:
   Kubernetes. Each is listed once; jobs already emailed as matches are left out, and so are
   the same company's near-identical titles. Before the email, stored near misses are checked
   again against today's title rules (exclusions, title words, language), so a rule added
-  since they were found also keeps them out (and out of the CV scoring).
+  since they were found also keeps them out (and out of the CV scoring). Ads on Greenhouse,
+  Lever, Ashby or Personio are also checked through the board's public API: one that's
+  gone is left out ("N more already closed"). Other sites (LinkedIn...) aren't checked.
   With CV matching on, up to `near_misses_scored` (15) of them get a CV match score
   and are listed best first.
   A near miss whose CV match reaches `near_miss_min_score` (75, in `matching.yaml`; 0 = off)
