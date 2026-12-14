@@ -188,11 +188,7 @@ def applications_cli(args, config_path: Path, store: Store) -> int:
             a = applications.set_status(path, *args.set_status)
             print(f"Updated: {a['company']} — {a['title']}: {a['status']} ({a['updated']})")
         if args.applications:
-            apps = applications.read_file(path)
-            for a in apps:
-                print(f"{a['applied']:10}  {a['status']:10}  {a['company']} — {a['title']}  {a['url']}")
-            if not apps:
-                print(f"No applications recorded yet ({path})")
+            print("\n".join(applications.report(applications.read_file(path))))
     except applications.ApplicationsError as exc:
         note(f"Applications: {exc}")
         return 1
@@ -221,7 +217,8 @@ def send_weekly(args, cfg: dict, store: Store) -> int:
                                                   discoveries=found, keep=keep,
                                                   flag=lambda company: company_lists.flag(cfg, company),
                                                   is_open=liveness.Checker().is_open,
-                                                  apps=applications.overview(applications.entries(cfg)))
+                                                  apps=applications.overview(applications.entries(cfg)),
+                                                  apps_summary=applications.summary(applications.entries(cfg)))
     if not args.email:
         print(subject + "\n\n" + text)
         return 0
