@@ -4,6 +4,13 @@ One version per merged pull request, tagged `vX.Y.Z` on its merge commit.
 `[feat]` raises the minor version (0.5.0 → 0.6.0); `[fix]`, `[docs]`, `[chore]` and
 other types raise the patch version (0.5.0 → 0.5.1).
 
+## v0.41.0 — #78 [feat][applications] Stages per application and a summary report
+- `applications.yaml` entries get `stages` ("<date> <what>", oldest first; `--applied` and
+  `--set-status` add one).
+- `--applications` prints a summary ("Since 2 Nov: 23 applications — 2 interview, 14 rejected…",
+  "Reached an interview or more: 4 of 23 (17%)") and a table with each application's last stage.
+- The weekly email shows the same counts above the open applications.
+
 ## v0.40.0 — #77 [feat][applications] Track your applications in config/applications.yaml
 - New `config/applications.yaml` (personal) and `applications.py`: company, title, link, applied,
   status (applied | interview | offer | rejected | withdrawn | no answer), updated, notes.
