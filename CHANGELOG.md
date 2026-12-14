@@ -4,6 +4,13 @@ One version per merged pull request, tagged `vX.Y.Z` on its merge commit.
 `[feat]` raises the minor version (0.5.0 → 0.6.0); `[fix]`, `[docs]`, `[chore]` and
 other types raise the patch version (0.5.0 → 0.5.1).
 
+## v0.36.0 — #73 [feat][email] Note IC and manager-of-managers roles from the ad text
+- Titles hide the level ("Lead Platform Engineer" is an IC role at Scout24; "Tech Operations Lead"
+  leads team leads at Riverty). New `rolelevel.py` reads explicit wording in the ad and adds
+  `⚠ IC role (no reports)` or `⚠ manages managers` to the job in the email.
+- Tested on about 20 real ads: one IC role, five manager-of-managers roles and the rest with
+  no note, as expected. Idea from career-ops' archetypes.
+
 ## v0.35.3 — #72 [fix][filter] Catch "remote-first within" and "entitled to work in" limits
 - Carbon60's "Reliability Architect/Pod Lead" (stapply bamboohr, location just "Remote") was emailed,
   but its ad says "remote-first within Canada" and "legally entitled to work in Canada".

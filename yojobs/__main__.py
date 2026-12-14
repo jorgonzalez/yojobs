@@ -14,7 +14,7 @@ from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 from . import filter as jobfilter
-from . import __version__, company_lists, enrich, logs, mailer, matching, weekly, workmode
+from . import __version__, company_lists, enrich, logs, mailer, matching, rolelevel, weekly, workmode
 from .history import History, SourceRun
 from . import progress
 from .progress import note, say, step
@@ -348,6 +348,8 @@ def run(args, cfg: dict, store: Store, days: float):
         label = company_lists.flag(cfg, j.company)
         if label:
             j.notes = list(j.notes) + [f"⚠ {label}"]
+        # the level the ad states: "individual-contributor role", "leading leaders"
+        j.notes = list(j.notes) + [f"⚠ {level}" for level in rolelevel.flags(j.description)]
     results.sort(key=lambda j: (j.score, j.published or since), reverse=True)
 
     new, outcomes = store.sort_matches(results)
