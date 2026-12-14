@@ -123,6 +123,54 @@ def job_key(job: Job) -> str:
     return f"{norm_company(job.company)}|{norm_title(job.title)}"
 
 
+# --- copied ads ------------------------------------------------------------------
+# The same ad under another company's name: ScoutFox24 Vergleichsportale UG listed Scout24's "Lead
+# Platform Engineer" on StepStone with Scout24's own text ("Why Scout24? Scout24 is home of
+# ImmoScout24..."). It's a copy when the titles are the same and the ad keeps talking about the other
+# company (named at least twice, and more often than its own poster), or when the titles are similar
+# and most of the two texts match.
+COPY_SHARE = 0.5      # share of the shorter text's 8-word runs found in the other text
+_SHINGLE = 8
+AD_CHARS = 6000       # ad text kept per emailed job, to compare later ads with
+
+
+def _words(text: str) -> List[str]:
+    return _NON_ALNUM.sub(" ", (text or "").lower()).split()
+
+
+def _mentions(text: str, company: str) -> int:
+    """How often the normalized company name appears as whole words in the text."""
+    if len(company) < 4:
+        return 0
+    return len(re.findall(rf"(?<![a-z0-9äöüß]){re.escape(company)}(?![a-z0-9äöüß])", " ".join(_words(text))))
+
+
+def same_text(a: str, b: str) -> bool:
+    wa, wb = _words(a), _words(b)
+    if min(len(wa), len(wb)) < 40:
+        return False
+    sa = {tuple(wa[i:i + _SHINGLE]) for i in range(len(wa) - _SHINGLE + 1)}
+    sb = {tuple(wb[i:i + _SHINGLE]) for i in range(len(wb) - _SHINGLE + 1)}
+    return len(sa & sb) / min(len(sa), len(sb)) >= COPY_SHARE
+
+
+def copy_of(job: Job, company: str, title: str, ad: str) -> bool:
+    """Is `job` the same ad as one by `company` titled `title` (ad text `ad`, may be empty)?"""
+    own, other = norm_company(job.company), norm_company(company)
+    if not own or not other or own == other:
+        return False
+    same_title = norm_title(job.title) == norm_title(title)
+    if not same_title and not similar_titles(job.title, title):
+        return False
+    text = f"{job.title}\n{job.description}"
+    named = _mentions(text, other)
+    # naming the other company needs the very same title: group companies name each other in
+    # their own ads (ImmoScout24's "Lead AI Platform Engineer" is not Scout24's "Lead Platform Engineer")
+    if same_title and named >= 2 and named > _mentions(text, own):
+        return True
+    return same_text(job.description, ad)
+
+
 # --- store -------------------------------------------------------------------
 
 
@@ -139,8 +187,13 @@ class Store:
         )
         self.db.execute("CREATE INDEX IF NOT EXISTS seen_key ON seen(key)")
         # which search found an emailed job (added in v0.16.0), for the weekly "searches" table
-        if "found_by" not in {row[1] for row in self.db.execute("PRAGMA table_info(seen)")}:
+        columns = {row[1] for row in self.db.execute("PRAGMA table_info(seen)")}
+        if "found_by" not in columns:
             self.db.execute("ALTER TABLE seen ADD COLUMN found_by TEXT")
+            self.db.commit()
+        # the ad text (added in v0.37.0), to spot the same ad later under another company's name
+        if "ad" not in columns:
+            self.db.execute("ALTER TABLE seen ADD COLUMN ad TEXT")
             self.db.commit()
         self._rekey()
 
@@ -181,12 +234,22 @@ class Store:
         ).fetchall()
         return next((r for r in rows if similar_titles(job.title, r[0] or "")), None)
 
+    def copied_from(self, job: Job) -> Optional[Tuple[str, str, str, str]]:
+        """(company, title, source, first_seen) of an emailed job whose ad this one copies, or None."""
+        rows = self.db.execute(
+            "SELECT company, title, source, first_seen, ad FROM seen WHERE first_seen >= ?", (self._cutoff(),)
+        ).fetchall()
+        return next(((c or "", t or "", s or "", f or "") for c, t, s, f, ad in rows
+                     if copy_of(job, c or "", t or "", ad or "")), None)
+
     def is_seen(self, job: Job) -> bool:
         return self.sent_before(job) is not None
 
     def sort_matches(self, jobs: List[Job]) -> Tuple[List[Job], List[Tuple[Job, str, Tuple[str, str, str]]]]:
         """The new jobs, plus every match with its outcome and the job it repeats (title, source, first_seen):
-        "new", "sent" (emailed before) or "duplicate" (same job as an earlier match in this run)."""
+        "new", "sent" (emailed before), "duplicate" (same job as an earlier match in this run) or "copy"
+        (another company's ad, emailed before or earlier in this run; first_seen is then
+        "<company>|<first_seen>", with an empty date for this run)."""
         new, outcomes, keys, taken = [], [], {}, []
         for j in jobs:
             k = job_key(j)
@@ -197,8 +260,14 @@ class Store:
                 outcomes.append((j, "duplicate", (earlier.title, earlier.source, "")))
                 continue
             sent = self.sent_before(j)
+            copied = None if sent is not None else (
+                next(((t.company, t.title, t.source, "") for _, t in taken
+                      if copy_of(j, t.company, t.title, t.description)), None) or self.copied_from(j))
             if sent is not None:
                 outcomes.append((j, "sent", (sent[0] or "", sent[1] or "", sent[2] or "")))
+            elif copied is not None:
+                outcomes.append((j, "copy", (copied[1], copied[2], f"{copied[0]}|{copied[3]}")))
+                continue
             else:
                 outcomes.append((j, "new", ("", "", "")))
                 new.append(j)
@@ -213,7 +282,9 @@ class Store:
         now = datetime.now(timezone.utc).isoformat(timespec="seconds")
         # REPLACE refreshes first_seen when a reopened job (same URL is rare) is sent again
         self.db.executemany(
-            "INSERT OR REPLACE INTO seen (url, key, title, company, source, first_seen, found_by) VALUES (?,?,?,?,?,?,?)",
-            [(j.url, job_key(j), j.title, j.company, j.source, now, j.found_by or None) for j in jobs],
+            "INSERT OR REPLACE INTO seen (url, key, title, company, source, first_seen, found_by, ad)"
+            " VALUES (?,?,?,?,?,?,?,?)",
+            [(j.url, job_key(j), j.title, j.company, j.source, now, j.found_by or None,
+              (j.description or "")[:AD_CHARS] or None) for j in jobs],
         )
         self.db.commit()
