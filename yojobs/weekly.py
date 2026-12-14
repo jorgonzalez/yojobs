@@ -77,17 +77,21 @@ def _one_per_job(near: List[dict]) -> Tuple[List[dict], List[dict]]:
 
 
 def build(history: History, cfg: dict, score=None, searches=None, discoveries=None,
-          keep=None, flag=None) -> Tuple[str, str, str, List[str]]:
+          keep=None, flag=None, is_open=None) -> Tuple[str, str, str, List[str]]:
     """-> (subject, text, html, near-miss urls done). `keep(near)` re-checks a stored near
     miss against today's rules; dropped ones and repeats aren't listed or scored, but are
     returned with the listed ones, so they're marked done too. `score(near)` may add a CV
     match ("match") to near misses; scored ones are then listed best first. `flag(company)`
-    may return a label (company_lists, action: warn) shown with the near miss."""
+    may return a label (company_lists, action: warn) shown with the near miss. `is_open(url)` (liveness)
+    says whether the ad is still listed: False drops it (marked done), None keeps it."""
     st = history.week_stats()
     near = history.pending_near_misses() if cfg.get("near_misses", True) else []
     dropped = [n for n in near if keep and not keep(n)]
     near, repeats = _one_per_job([n for n in near if n not in dropped])
     dropped += repeats
+    closed = [n for n in near if is_open and is_open(n["url"]) is False]  # the ad is gone already
+    near = [n for n in near if n not in closed]
+    dropped += closed
     for n in near if flag else []:  # company_lists with action: warn
         label = flag(n["company"])
         if label:
@@ -112,7 +116,8 @@ def build(history: History, cfg: dict, score=None, searches=None, discoveries=No
     if broken:
         t += ["Sources with problems: " + ", ".join(s["source"] for s in broken), ""]
     if near:
-        t += [f"Near misses ({len(near)}): passed every rule except the required words. Worth a look:", ""]
+        t += [f"Near misses ({len(near)}): passed every rule except the required words. Worth a look:"
+              + (f" ({len(closed)} more already closed, not listed)" if closed else ""), ""]
         for n in near:
             date = n["published"][:10] if n["published"] else "?"
             t += [f"- {n['title']} — {n['company']}", f"    {n['location'][:80]} · {n['source']} {date} · {n['reason']}"]
@@ -171,7 +176,9 @@ def build(history: History, cfg: dict, score=None, searches=None, discoveries=No
            f'{e(", ".join(s["source"] for s in broken))}</p>' if broken else "")
         + (f'<h3 style="font-size:15px;margin:18px 0 4px">Near misses ({len(near)})</h3>'
            f'<p style="font-size:12px;color:#666;margin:0 0 8px">Passed every rule except the required words. '
-           f'Worth a look: recruiters often leave them out.</p><ul style="padding-left:18px">{near_html}</ul>'
+           f'Worth a look: recruiters often leave them out.'
+           + (f' {len(closed)} more already closed, not listed.' if closed else "")
+           + f'</p><ul style="padding-left:18px">{near_html}</ul>'
            if near else "")
         + (f'<h3 style="font-size:15px;margin:18px 0 4px">Company boards that failed this week ({len(parts)})</h3>'
            f'<p style="font-size:12px;color:#666;margin:0 0 6px">Check the jobs page, then update or remove the '
