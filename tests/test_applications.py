@@ -1,0 +1,125 @@
+import tempfile
+import unittest
+from datetime import date
+from pathlib import Path
+
+import yaml
+
+from yojobs import applications as ap
+from yojobs import weekly
+from yojobs.__main__ import main
+from yojobs.history import History
+from yojobs.models import Job
+from yojobs.store import Store
+
+CFG = {"applications": [
+    {"company": "1GLOBAL", "title": "Site Reliability Engineering (SRE) Team Lead",
+     "url": "https://1global.example/jobs/sre-lead", "applied": date(2026, 12, 2), "status": "applied",
+     "updated": date(2026, 12, 2)},
+    {"company": "JustMarkets", "title": "Group engineering manager of SRE & Observability",
+     "applied": "2026-11-20", "status": "rejected", "updated": "2026-12-03"},
+    {"company": "Acme GmbH", "title": "Platform Team Lead", "applied": "2026-12-08", "status": "Interview"},
+]}
+
+
+def job(title, company, url="https://other"):
+    return Job(source="x", title=title, company=company, url=url)
+
+
+class Entries(unittest.TestCase):
+    def test_normalized(self):
+        apps = ap.entries(CFG)
+        self.assertEqual(apps[0]["applied"], "2026-12-02")         # YAML dates become strings
+        self.assertEqual(apps[2]["status"], "interview")
+        self.assertEqual(apps[2]["updated"], "2026-12-08")         # defaults to the applied date
+        self.assertEqual(ap.entries({}), [])
+
+    def test_find_by_link_or_company_and_title(self):
+        apps = ap.entries(CFG)
+        self.assertIs(ap.find(apps, job("Anything", "Someone", "https://1global.example/jobs/sre-lead")), apps[0])
+        self.assertIs(ap.find(apps, job("SRE Team Lead (m/f/d)", "1GLOBAL GmbH")), None)  # too different
+        self.assertIs(ap.find(apps, job("Site Reliability Engineering (SRE) Team Lead", "1Global")), apps[0])
+        self.assertIs(ap.find(apps, job("Platform Team Lead - Remote", "Acme")), apps[2])
+        self.assertIsNone(ap.find(apps, job("Data Team Lead", "Acme")))
+
+    def test_note(self):
+        apps = ap.entries(CFG)
+        self.assertEqual(ap.note_for(apps[0]), "you applied 2 Dec")
+        self.assertEqual(ap.note_for(apps[1]), "you applied 20 Nov (rejected)")
+
+    def test_overview_and_follow_up(self):
+        o = ap.overview(ap.entries(CFG), today=date(2026, 12, 14))
+        self.assertEqual([a["company"] for a in o["open"]], ["1GLOBAL", "Acme GmbH"])
+        self.assertEqual((o["open"][0]["days_quiet"], o["open"][0]["follow_up"]), (12, True))
+        self.assertEqual((o["open"][1]["days_quiet"], o["open"][1]["follow_up"]), (6, False))
+        self.assertEqual(o["closed"], {"rejected": 1})
+
+
+class File(unittest.TestCase):
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.path = Path(self.tmp.name) / "applications.yaml"
+
+    def tearDown(self):
+        self.tmp.cleanup()
+
+    def test_add_then_status(self):
+        ap.add(self.path, "Acme", "Platform Team Lead", "https://acme/1", today=date(2026, 12, 2))
+        again = ap.add(self.path, "", "", "https://acme/1")                 # same link: kept, not doubled
+        self.assertEqual(again["applied"], "2026-12-02")
+        ap.set_status(self.path, "https://acme/1", "Interview", today=date(2026, 12, 9))
+        data = yaml.safe_load(self.path.read_text())["applications"]
+        self.assertEqual(len(data), 1)
+        self.assertEqual((data[0]["status"], data[0]["updated"]), ("interview", "2026-12-09"))
+        self.assertTrue(self.path.read_text().startswith("# Your job applications"))
+
+    def test_errors(self):
+        with self.assertRaises(ap.ApplicationsError):
+            ap.add(self.path, "", "", "https://unknown")
+        ap.add(self.path, "Acme", "Platform Team Lead", "https://acme/1")
+        with self.assertRaises(ap.ApplicationsError):
+            ap.set_status(self.path, "https://acme/1", "ghosted")
+        with self.assertRaises(ap.ApplicationsError):
+            ap.set_status(self.path, "https://nope", "rejected")
+        self.assertEqual(ap.set_status(self.path, "acme gmbh", "rejected")["status"], "rejected")  # by company
+
+    def test_needs_config_folder(self):
+        with self.assertRaises(ap.ApplicationsError):
+            ap.file_path(self.path)
+
+
+class Cli(unittest.TestCase):
+    def test_applied_uses_yojobs_records(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / "config").mkdir()
+            (root / "config" / "settings.yaml").write_text(f"database: {root / 'db.sqlite'}\n")
+            store = Store(root / "db.sqlite")
+            store.mark_seen([job("Platform Team Lead", "Acme GmbH", "https://acme/1")])
+            store.db.close()
+            self.assertEqual(main(["--config", str(root / "config"), "--applied", "https://acme/1"]), 0)
+            saved = yaml.safe_load((root / "config" / "applications.yaml").read_text())["applications"][0]
+            self.assertEqual((saved["company"], saved["title"], saved["status"]),
+                             ("Acme GmbH", "Platform Team Lead", "applied"))
+            self.assertEqual(main(["--config", str(root / "config"), "--set-status", "https://acme/1", "rejected"]), 0)
+            self.assertEqual(main(["--config", str(root / "config"), "--applied", "https://unknown"]), 1)
+
+
+class Weekly(unittest.TestCase):
+    def test_section(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            store = Store(Path(tmp) / "db.sqlite")
+            o = ap.overview(ap.entries(CFG), today=date(2026, 12, 14))
+            subject, text, body, _ = weekly.build(History(store.db), {}, apps=o)
+            without = weekly.build(History(store.db), {})[1]
+            store.db.close()
+        self.assertIn("1 to follow up", subject)
+        self.assertIn("Open applications (2) (also 1 rejected):", text)
+        self.assertIn("1GLOBAL — Site Reliability Engineering (SRE) Team Lead: applied since 2 Dec, "
+                      "12 days without news — follow up?", text)
+        self.assertIn('<a href="https://1global.example/jobs/sre-lead">', body)
+        self.assertNotIn("Open applications", without)
+
+
+if __name__ == "__main__":
+    unittest.main()

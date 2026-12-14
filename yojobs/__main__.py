@@ -14,7 +14,7 @@ from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 from . import filter as jobfilter
-from . import __version__, company_lists, enrich, liveness, logs, mailer, matching, rolelevel, weekly, workmode
+from . import __version__, applications, company_lists, enrich, liveness, logs, mailer, matching, rolelevel, weekly, workmode
 from .history import History, SourceRun
 from . import progress
 from .progress import note, say, step
@@ -49,6 +49,14 @@ def main(argv=None) -> int:
                          "(any of role, skills, seniority, gaps, wishes; overrides config/matching.yaml)")
     ap.add_argument("--cv-check", action="store_true",
                     help="show the CV match setup (CV file, wishes, Ollama) without scoring")
+    ap.add_argument("--applied", metavar="LINK",
+                    help="record that you applied to this job (title and company from yojobs' records, "
+                         "or give --company and --title) in config/applications.yaml")
+    ap.add_argument("--company", help="with --applied: the company, for a job yojobs doesn't know")
+    ap.add_argument("--title", help="with --applied: the job title, for a job yojobs doesn't know")
+    ap.add_argument("--set-status", nargs=2, metavar=("LINK", "STATUS"),
+                    help="change an application's status: " + " | ".join(applications.STATUSES))
+    ap.add_argument("--applications", action="store_true", help="list your applications")
     ap.add_argument("-v", "--verbose", action="store_true",
                     help="print every step on its own line (default: one status line)")
     args = ap.parse_args(argv)
@@ -59,8 +67,11 @@ def main(argv=None) -> int:
     if args.split_config:
         from .config_split import run as split_run
         return split_run(args.config or ROOT / "config.yaml", ROOT / "config")
-    cfg = load_config(args.config or default_path(ROOT))
+    config_path = args.config or default_path(ROOT)
+    cfg = load_config(config_path)
     store = Store(ROOT / cfg.get("database", "seen.sqlite"), key_days=cfg.get("dedupe_days", 60))
+    if args.applied or args.set_status or args.applications:
+        return applications_cli(args, config_path, store)
     if args.criteria:  # one-off override of config/matching.yaml
         cfg["matching"] = dict(cfg.get("matching") or {},
                                criteria=[c.strip() for c in args.criteria.split(",") if c.strip()])
@@ -161,6 +172,33 @@ def _near_miss_scorer(cfg: dict, store: Store):
     return score
 
 
+def applications_cli(args, config_path: Path, store: Store) -> int:
+    """--applied / --set-status / --applications: edit or show config/applications.yaml."""
+    try:
+        path = applications.file_path(config_path)
+        if args.applied:
+            url = args.applied.strip()
+            History(store.db)  # makes sure the near_misses table exists
+            row = store.db.execute("SELECT company, title FROM seen WHERE url = ? UNION ALL "
+                                   "SELECT company, title FROM near_misses WHERE url = ? LIMIT 1", (url, url)).fetchone()
+            company, title = args.company or (row[0] if row else ""), args.title or (row[1] if row else "")
+            a = applications.add(path, company, title, url)
+            print(f"Recorded: {a['company']} — {a['title']}, applied {a['applied']} ({a['status']})")
+        if args.set_status:
+            a = applications.set_status(path, *args.set_status)
+            print(f"Updated: {a['company']} — {a['title']}: {a['status']} ({a['updated']})")
+        if args.applications:
+            apps = applications.read_file(path)
+            for a in apps:
+                print(f"{a['applied']:10}  {a['status']:10}  {a['company']} — {a['title']}  {a['url']}")
+            if not apps:
+                print(f"No applications recorded yet ({path})")
+    except applications.ApplicationsError as exc:
+        note(f"Applications: {exc}")
+        return 1
+    return 0
+
+
 def send_weekly(args, cfg: dict, store: Store) -> int:
     history = History(store.db)
     weekly_cfg = cfg.get("weekly") or {}
@@ -182,7 +220,8 @@ def send_weekly(args, cfg: dict, store: Store) -> int:
                                                   searches=weekly.search_labels(cfg.get("sources") or {}),
                                                   discoveries=found, keep=keep,
                                                   flag=lambda company: company_lists.flag(cfg, company),
-                                                  is_open=liveness.Checker().is_open)
+                                                  is_open=liveness.Checker().is_open,
+                                                  apps=applications.overview(applications.entries(cfg)))
     if not args.email:
         print(subject + "\n\n" + text)
         return 0
@@ -350,12 +389,16 @@ def run(args, cfg: dict, store: Store, days: float):
         if strong:
             say(f"{len(strong)} near misses with a high CV match added to the matches")
             near = [(j, r) for j, r in near if all(j is not s for s, _ in strong)]
+    apps = applications.entries(cfg)
     for j in results:  # company_lists with action: warn
         label = company_lists.flag(cfg, j.company)
         if label:
             j.notes = list(j.notes) + [f"⚠ {label}"]
         # the level the ad states: "individual-contributor role", "leading leaders"
         j.notes = list(j.notes) + [f"⚠ {level}" for level in rolelevel.flags(j.description)]
+        applied = applications.find(apps, j)  # config/applications.yaml
+        if applied:
+            j.notes = list(j.notes) + [f"⚠ {applications.note_for(applied)}"]
     results.sort(key=lambda j: (j.score, j.published or since), reverse=True)
 
     new, outcomes = store.sort_matches(results)
