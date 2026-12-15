@@ -303,16 +303,21 @@ Real runs (`--email` and scheduled runs) keep a small history in `seen.sqlite`:
 
 ## Your applications (optional)
 
-`config/applications.yaml` (personal, git-ignored; example in `config.example/`) lists the jobs
+Off unless you turn it on: nothing about applications appears anywhere until
+`config/applications.yaml` exists. `--applied <link>` creates it, or copy
+`config.example/optional/applications.yaml` (not copied into use by the install step).
+
+`config/applications.yaml` (personal, git-ignored) lists the jobs
 you applied to: company, title, link, `applied` date, `status` (applied, interview, offer,
 rejected, withdrawn, no answer), `updated` (when the status last changed), `stages` (what
-happened, oldest first: `2026-11-10 interview invite`) and notes. Edit it by hand, or:
+happened, oldest first: `2026-11-10 interview invite`), notes and optional `found_by`. Edit it by hand, or:
 
 ```sh
 .venv/bin/python -m yojobs --applied <link>               # title + company from yojobs' records
 .venv/bin/python -m yojobs --applied <link> --company "Acme" --title "Platform Lead"
 .venv/bin/python -m yojobs --set-status <link> interview  # or the company name instead of the link
 .venv/bin/python -m yojobs --applications                 # summary + one line each
+.venv/bin/python -m yojobs --applications --html          # + config/applications.html, opened
 ```
 
 `--applications` prints the counts, then the list (`--set-status` also adds a stage):
@@ -324,6 +329,14 @@ Reached an interview or more: 2 of 4 (50%)
 applied  company              role              status     last stage
 2 Nov    Acme GmbH            Platform Lead     rejected   rejection (20 Nov)
 ```
+
+The terminal table shortens long names and shows only the last stage. `--html` also writes
+`config/applications.html` (git-ignored, no network needed) and opens it: every application,
+oldest first, with all its stages, notes, days without an answer, and whether yojobs had emailed
+you the job, or listed it as a near miss in a weekly email, before you applied ("found by": same
+link, or same company with a similar title).
+Click a column header to sort by it (again to reverse). Set `found_by: yojobs` or
+`found_by: outside` on an application to override the "found by" guess.
 
 A new match you already applied to gets "⚠ you applied 2 Dec (rejected)" in the email (same
 link, or same company with the same or a similar title). The weekly email lists the open
