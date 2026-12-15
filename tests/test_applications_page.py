@@ -86,6 +86,23 @@ class Page(unittest.TestCase):
 
 
 class Cli(unittest.TestCase):
+    def test_off_without_the_file(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / "config").mkdir()
+            (root / "config" / "settings.yaml").write_text(f"database: {root / 'db.sqlite'}\n")
+            with mock.patch("webbrowser.open") as opened, mock.patch("sys.stdout") as out:
+                self.assertEqual(main(["--config", str(root / "config"), "--applications", "--html"]), 0)
+            self.assertIn("tracking is off", "".join(c.args[0] for c in out.write.call_args_list))
+            self.assertFalse((root / "config" / "applications.yaml").exists())
+            self.assertFalse((root / "config" / "applications.html").exists())
+            opened.assert_not_called()
+
+    def test_example_is_not_active(self):
+        root = Path(__file__).resolve().parents[1] / "config.example"
+        self.assertFalse((root / "applications.yaml").exists())        # cp -R config.example config: still off
+        self.assertTrue((root / "optional" / "applications.yaml").exists())
+
     def test_html(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)

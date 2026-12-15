@@ -303,7 +303,11 @@ Real runs (`--email` and scheduled runs) keep a small history in `seen.sqlite`:
 
 ## Your applications (optional)
 
-`config/applications.yaml` (personal, git-ignored; example in `config.example/`) lists the jobs
+Off unless you turn it on: nothing about applications appears anywhere until
+`config/applications.yaml` exists. `--applied <link>` creates it, or copy
+`config.example/optional/applications.yaml` (not copied into use by the install step).
+
+`config/applications.yaml` (personal, git-ignored) lists the jobs
 you applied to: company, title, link, `applied` date, `status` (applied, interview, offer,
 rejected, withdrawn, no answer), `updated` (when the status last changed), `stages` (what
 happened, oldest first: `2026-11-10 interview invite`), notes and optional `found_by`. Edit it by hand, or:

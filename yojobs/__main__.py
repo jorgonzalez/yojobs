@@ -190,7 +190,10 @@ def applications_cli(args, config_path: Path, store: Store) -> int:
         if args.set_status:
             a = applications.set_status(path, *args.set_status)
             print(f"Updated: {a['company']} — {a['title']}: {a['status']} ({a['updated']})")
-        if args.applications:
+        if args.applications and not path.exists():
+            print(f"Application tracking is off (optional): there is no {path.parent.name}/{path.name}.\n"
+                  "Turn it on with --applied <link>, or copy config.example/optional/applications.yaml.")
+        elif args.applications:
             apps = applications.read_file(path)
             print("\n".join(applications.report(apps)))
             if args.html:

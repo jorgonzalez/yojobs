@@ -1,4 +1,7 @@
-"""Your job applications, in config/applications.yaml (personal, git-ignored, read fresh every run):
+"""Your job applications, in config/applications.yaml (optional, personal, git-ignored, read fresh every run).
+Off until that file exists (`--applied <link>` creates it, or copy config.example/optional/applications.yaml):
+without it, emails show nothing about applications and `--applications` says tracking is off.
+
 
     applications:
       - company: 1GLOBAL
