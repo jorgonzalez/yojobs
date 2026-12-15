@@ -36,6 +36,8 @@ from ..models import Job, parse_iso, strip_html
 from ..progress import say
 
 URL = "https://freehire.me/api/v1/agent/jobs/search"
+FIND = "https://freehire.me/api/v1/jobs/find"          # a posting's own link -> freehire's slug
+JOB = "https://freehire.me/api/v1/jobs/{}"             # one job by slug, with its ad text
 JOB_PAGE = "https://freehire.me/jobs/{}"
 PAGE_SIZE = 100
 
@@ -97,6 +99,22 @@ def to_job(j: dict, found_by: str = "") -> Job:
         work_mode=mode,
         found_by=found_by,
     )
+
+
+def ad_text(url: str, get=get_json, pause: float = 2.0) -> str:
+    """The ad text freehire keeps for a posting found elsewhere (e.g. a LinkedIn job whose page
+    LinkedIn refused with 429): two API calls, link -> slug -> job. "" when freehire doesn't
+    know the link, or on any error (the caller keeps the job as before)."""
+    try:
+        slug = ((get(FIND, {"url": url}) or {}).get("data") or {}).get("public_slug")
+        if not slug:
+            return ""
+        if pause:
+            time.sleep(pause)
+        job = (get(JOB.format(slug), {"description_format": "text"}) or {}).get("data") or {}
+        return strip_html(job.get("description"))
+    except Exception:
+        return ""
 
 
 def fetch(cfg, since):

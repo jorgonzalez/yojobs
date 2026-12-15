@@ -17,9 +17,11 @@ from dataclasses import dataclass, field
 from datetime import date, datetime, timedelta, timezone
 from typing import Dict, List, Optional, Tuple
 
+from .filter import NO_AD_TEXT
 from .models import Job
 from .store import job_key
 
+RETRY_DAYS = 14   # near misses without ad text are opened again for this long
 WEEKDAYS = ["monday", "tuesday", "wednesday", "thursday", "friday", "saturday", "sunday"]
 
 
@@ -129,7 +131,11 @@ class History:
         return None
 
     def known_near_miss(self, url: str) -> bool:
-        return self.db.execute("SELECT 1 FROM near_misses WHERE url = ? LIMIT 1", (url,)).fetchone() is not None
+        """A near miss already judged. One kept only because its ad text was missing (LinkedIn 429)
+        isn't "known" for RETRY_DAYS: sources open it again, and a later run may find it a match."""
+        cutoff = (datetime.now(timezone.utc) - timedelta(days=RETRY_DAYS)).isoformat()
+        return self.db.execute("SELECT 1 FROM near_misses WHERE url = ? AND NOT (reason = ? AND found_at >= ?) LIMIT 1",
+                               (url, NO_AD_TEXT, cutoff)).fetchone() is not None
 
     def runs_today(self, source: str, now: Optional[datetime] = None) -> int:
         """How many times the source ran today (local date), throttled runs included: a site
@@ -190,8 +196,11 @@ class History:
 
     def add_near_misses(self, items: List[Tuple[Job, str]]) -> None:
         self.db.executemany(
-            "INSERT OR IGNORE INTO near_misses (url, key, title, company, location, source, published, reason, found_at,"
-            " description, found_by) VALUES (?,?,?,?,?,?,?,?,?,?,?)",
+            "INSERT INTO near_misses (url, key, title, company, location, source, published, reason, found_at,"
+            " description, found_by) VALUES (?,?,?,?,?,?,?,?,?,?,?)"
+            # a retried near miss that now has its ad text gets the real reason (found_at stays)
+            " ON CONFLICT(url) DO UPDATE SET reason = excluded.reason, description = excluded.description"
+            f" WHERE near_misses.reason = '{NO_AD_TEXT}' AND excluded.reason != '{NO_AD_TEXT}'",
             [(j.url, job_key(j), j.title, j.company, j.location, j.source,
               j.published.isoformat() if j.published else None, reason, _now(), (j.description or "")[:20000],
               j.found_by or None) for j, reason in items])
