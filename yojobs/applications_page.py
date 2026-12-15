@@ -103,9 +103,15 @@ ol {{ margin: 0; padding-left: 1.1rem; }} li {{ margin: .1rem 0; }}
 a {{ color: inherit; text-decoration-color: var(--mute); }}
 .badge, .src {{ display: inline-block; padding: .1rem .5rem; border-radius: 999px; font-size: .8rem;
                font-weight: 600; white-space: nowrap; }}
-.badge.interview, .badge.offer {{ background: #d9f2e3; color: #11643a; }}
-.badge.applied {{ background: #e3ecfb; color: #1f4f9c; }}
-.badge.rejected, .badge.withdrawn {{ background: #eeeceb; color: #6b6460; }}
+.badge.interview, .badge.offer {{ background: #c3ecce; color: #0a6630; }}
+.badge.applied {{ background: #cddcf5; color: #163f86; }}
+.badge.rejected {{ background: #f3d3d3; color: #8b1f1f; }}
+.badge.withdrawn {{ background: #eeeceb; color: #6b6460; }}
+@media (prefers-color-scheme: dark) {{
+  .badge.interview, .badge.offer {{ background: #1d4a2e; color: #b4eac6; }}
+  .badge.applied {{ background: #1d3763; color: #c4d7fa; }}
+  .badge.rejected {{ background: #552020; color: #f2c2c2; }}
+}}
 .badge.no-answer {{ background: #fbefd9; color: #8a5a07; }}
 .src.yojobs {{ background: #ece4fb; color: #5a32a3; }} .src.outside {{ border: 1px solid var(--line); color: var(--mute); }}
 tr.st-rejected td, tr.st-withdrawn td {{ opacity: .8; }}
