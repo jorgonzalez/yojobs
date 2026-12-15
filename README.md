@@ -330,7 +330,8 @@ The terminal table shortens long names and shows only the last stage. `--html` a
 `config/applications.html` (git-ignored, no network needed) and opens it: every application,
 oldest first, with all its stages, notes, days without an answer, and whether yojobs had emailed
 you the job before you applied ("found by": same link, or same company with a similar title).
-Set `found_by: yojobs` or `found_by: outside` on an application to override that guess.
+Click a column header to sort by it (again to reverse). Set `found_by: yojobs` or
+`found_by: outside` on an application to override the "found by" guess.
 
 A new match you already applied to gets "⚠ you applied 2 Dec (rejected)" in the email (same
 link, or same company with the same or a similar title). The weekly email lists the open

@@ -4,7 +4,8 @@ git-ignored), oldest first, with every stage and whether yojobs had emailed you 
 "Found by" comes from yojobs' `seen` table (the jobs it emailed): the same link, or the same company
 with the same / a similar title, emailed on or before the day you applied. `found_by: yojobs | outside`
 on an application overrides that guess (e.g. a repost under another company name); `notes` show too.
-The page needs no network: one file, inline styles, light and dark.
+The page needs no network: one file, inline styles and script, light and dark; click a
+header to sort by that column.
 """
 from __future__ import annotations
 
@@ -74,12 +75,16 @@ def page(apps: List[dict], seen: Iterable[Seen] = (), today: Optional[date] = No
             title = f'<a href="{_esc(a["url"])}">{title}</a>'
         notes = f'<div class=sub>{_esc(a["notes"])}</div>' if a["notes"] else ""
         stages = "".join(f"<li>{_esc(st)}</li>" for st in a["stages"])
+        order = ap.STATUSES.index(status) if status in ap.STATUSES else len(ap.STATUSES)
         rows.append(
-            f'<tr class="st-{css}"><td class=num>{n}</td><td class=date>{_long(a["applied"])}</td>'
-            f'<td><b>{_esc(a["company"])}</b></td><td>{title}{notes}</td>'
-            f'<td><span class="badge {css}">{_esc(status)}</span>{quiet}</td>'
-            f'<td class=date>{_long(a["updated"])}</td><td><ol>{stages}</ol></td>'
-            f'<td><span class="src {how}">{"yojobs" if how == "yojobs" else "outside yojobs"}</span>'
+            f'<tr class="st-{css}"><td class=num data-sort="{n}">{n}</td>'
+            f'<td class=date data-sort="{_esc(a["applied"])}">{_long(a["applied"])}</td>'
+            f'<td data-sort="{_esc(str(a["company"]).lower())}"><b>{_esc(a["company"])}</b></td>'
+            f'<td data-sort="{_esc(str(a["title"]).lower())}">{title}{notes}</td>'
+            f'<td data-sort="{order}"><span class="badge {css}">{_esc(status)}</span>{quiet}</td>'
+            f'<td class=date data-sort="{_esc(a["updated"])}">{_long(a["updated"])}</td>'
+            f'<td data-sort="{len(a["stages"])}"><ol>{stages}</ol></td>'
+            f'<td data-sort="{how}"><span class="src {how}">{"yojobs" if how == "yojobs" else "outside yojobs"}</span>'
             f'<div class=sub>{_esc(why)}</div></td></tr>')
     meta = _esc(ap.summary_line(s))
     if apps:
@@ -97,6 +102,8 @@ table {{ border-collapse: collapse; width: 100%; background: var(--card); border
 th, td {{ text-align: left; vertical-align: top; padding: .55rem .7rem; border-bottom: 1px solid var(--line); }}
 th {{ position: sticky; top: 0; background: var(--card); font-size: .78rem; text-transform: uppercase;
       letter-spacing: .04em; color: var(--mute); }}
+th {{ cursor: pointer; user-select: none; }} th:hover {{ color: var(--fg); }}
+th.asc::after {{ content: " ▲"; }} th.desc::after {{ content: " ▼"; }}
 td.num {{ color: var(--mute); }} td.date {{ white-space: nowrap; }}
 ol {{ margin: 0; padding-left: 1.1rem; }} li {{ margin: .1rem 0; }}
 .sub {{ color: var(--mute); font-size: .82rem; margin-top: .2rem; }}
@@ -118,8 +125,22 @@ tr.st-rejected td, tr.st-withdrawn td {{ opacity: .8; }}
 </style></head><body>
 <h1>Your applications</h1>
 <p class="meta">{meta} · as of {today:%-d %b %Y} · oldest first · from config/applications.yaml</p>
-<table><thead><tr><th>#</th><th>Applied</th><th>Company</th><th>Role</th><th>Status</th><th>Last update</th>
-<th>Stages</th><th>Found by</th></tr></thead><tbody>
+<table id="apps"><thead><tr><th data-type=num>#</th><th>Applied</th><th>Company</th><th>Role</th>
+<th data-type=num>Status</th><th>Last update</th><th data-type=num>Stages</th><th>Found by</th></tr></thead><tbody>
 {chr(10).join(rows)}
-</tbody></table></body></html>
+</tbody></table>
+<script>
+// click a header to sort by it; click again to reverse (dates are ISO, status in pipeline order)
+document.querySelectorAll("#apps th").forEach((th, col) => th.addEventListener("click", () => {{
+  const body = document.querySelector("#apps tbody"), num = th.dataset.type === "num";
+  const dir = th.classList.contains("asc") ? -1 : 1;
+  document.querySelectorAll("#apps th").forEach(h => h.classList.remove("asc", "desc"));
+  th.classList.add(dir === 1 ? "asc" : "desc");
+  const key = tr => tr.children[col].dataset.sort || "";
+  [...body.rows].sort((a, b) => {{
+    const x = key(a), y = key(b);
+    return dir * (num ? Number(x) - Number(y) : x.localeCompare(y)) || a.rowIndex - b.rowIndex;
+  }}).forEach(tr => body.appendChild(tr));
+}}));
+</script></body></html>
 """

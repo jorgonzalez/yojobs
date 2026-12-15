@@ -5,8 +5,9 @@ One version per merged pull request, tagged `vX.Y.Z` on its merge commit.
 other types raise the patch version (0.5.0 → 0.5.1).
 
 ## v0.42.0 — #79 [feat][applications] HTML page of your applications
-- `--applications --html` writes `config/applications.html` and opens it: every application,
+- `--applications --html` writes `config/applications.html` and opens it (click a header to sort): every application,
   oldest first, with all stages, notes, days without an answer and its status, untruncated.
+- Status colours: interview green, applied blue, rejected red.
 - "Found by" shows whether yojobs emailed you the job before you applied (same link, or same
   company with a similar title); optional `found_by: yojobs | outside` overrides it.
 
