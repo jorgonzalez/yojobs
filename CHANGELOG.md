@@ -4,6 +4,15 @@ One version per merged pull request, tagged `vX.Y.Z` on its merge commit.
 `[feat]` raises the minor version (0.5.0 → 0.6.0); `[fix]`, `[docs]`, `[chore]` and
 other types raise the patch version (0.5.0 → 0.5.1).
 
+## v0.43.0 — #80 [feat][linkedin] Ad text from freehire when LinkedIn refuses; retry
+- When LinkedIn refuses a job page (429), the ad text comes from freehire's copy of the same
+  posting (`/jobs/find?url=` + `/jobs/<slug>`, no LinkedIn request; up to 10 per run,
+  `freehire_fallback: false` to turn off). The job then gets the normal rules.
+- A near miss kept only for "ad text not available" is opened again when a later run finds
+  it (14 days); with its text it becomes a match, or a near miss with its real reason.
+- Case: a "Lead DevOps Engineer" ad (Kubernetes in the ad) sat as a near miss after
+  LinkedIn's 429 and was never reopened.
+
 ## v0.42.0 — #79 [feat][applications] HTML page of your applications
 - `--applications --html` writes `config/applications.html` and opens it (click a header to sort): every application,
   oldest first, with all stages, notes, days without an answer and its status, untruncated.

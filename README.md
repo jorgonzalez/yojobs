@@ -285,6 +285,10 @@ Real runs (`--email` and scheduled runs) keep a small history in `seen.sqlite`:
   A near miss whose CV match reaches `near_miss_min_score` (75, in `matching.yaml`; 0 = off)
   doesn't wait for the weekly email: it goes out with the next alert, marked
   "near miss: no Kubernetes in the ad" (up to `near_misses_per_run`, 5, scored per run).
+  A near miss kept only because its ad text was missing ("ad text not available", e.g.
+  LinkedIn refused the job page) is opened again whenever a later run finds it, for 14 days:
+  if the text arrives and the ad passes, it's emailed as a normal match; otherwise the near
+  miss gets its real reason.
 - **Board discovery** (in the weekly email): companies from your recent matches and near
   misses are checked once for a public job board on the six hiring systems; found boards
   are suggested with the line to add to `config/companies.yaml` (`discover_boards`, 0 = off).
@@ -456,7 +460,7 @@ so "emailed 0 new of 2 matches" explains itself:
 | remoterocketship | job sitemaps | English sitemaps; jobs open to Germany/Europe/EMEA/worldwide; job page only for new candidates |
 | remotecom | search pages | remote.com/jobs: `only: [remotecom]` terms; where they hire, work mode, salary; full ad for candidates |
 | stepstone | search pages | `searches.yaml` terms in cities (no remote searches); excerpt + skills only, job pages not opened; ~1 min |
-| linkedin | jobdrop | searches in config; descriptions fetched only for title/location matches; 20–40 s between searches and 8–15 s between job pages (`search_pause`, `page_pause`); ~15–20 min |
+| linkedin | jobdrop | searches in config; descriptions fetched only for title/location matches; 20–40 s between searches and 8–15 s between job pages (`search_pause`, `page_pause`); a job page LinkedIn refuses (429) gets its ad text from freehire's copy of the same posting instead (its API, up to `freehire_fallback_max`, 10, per run; `freehire_fallback: false` = off); ~15–20 min |
 | indeed | jobdrop | one Indeed country per config; descriptions included; fast |
 | freehire | JSON API | [freehire.me](https://freehire.me): open-source search over ~4.9M tech jobs, incl. Workday / SmartRecruiters / SuccessFactors boards; 2 title searches × Germany / remote EU-worldwide, full ad text, jobs new since the last run; reposts from other job sites left out; free for personal use |
 | stapply | Parquet dataset | **optional, off by default**: [Stapply's open job dataset](https://storage.stapply.ai/jobs/v1/manifest.json) (MIT, refreshed daily); needs `.venv/bin/pip install duckdb`; see below |
