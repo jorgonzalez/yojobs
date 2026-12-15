@@ -1,0 +1,119 @@
+"""`--applications --html`: your applications as one HTML page (config/applications.html, personal,
+git-ignored), oldest first, with every stage and whether yojobs had emailed you the job.
+
+"Found by" comes from yojobs' `seen` table (the jobs it emailed): the same link, or the same company
+with the same / a similar title, emailed on or before the day you applied. `found_by: yojobs | outside`
+on an application overrides that guess (e.g. a repost under another company name); `notes` show too.
+The page needs no network: one file, inline styles, light and dark.
+"""
+from __future__ import annotations
+
+import html
+from datetime import date
+from typing import Iterable, List, Optional, Tuple
+
+from . import applications as ap
+from .store import norm_company, norm_title, similar_titles
+
+FILE = "applications.html"
+Seen = Tuple[str, str, str, str, str]   # url, company, title, first_seen, source
+
+
+def found_by(app: dict, seen: Iterable[Seen]) -> Tuple[str, str]:
+    """("yojobs" | "outside", why) for one application."""
+    rows = list(seen)
+    given = str(app.get("found_by") or "").strip().lower()
+    if given in ("yojobs", "outside"):
+        return given, ""
+    applied = app["applied"]
+    company = norm_company(str(app["company"]))
+    for url, comp, title, first, source in sorted(rows, key=lambda r: r[3]):
+        day = (first or "")[:10]
+        if applied and day > applied:
+            continue
+        same_link = bool(app["url"]) and url == app["url"]
+        same_job = company and norm_company(comp or "") == company and (
+            norm_title(str(app["title"])) == norm_title(title or "") or similar_titles(str(app["title"]), title or ""))
+        if same_link or same_job:
+            return "yojobs", f"emailed {ap._short(day)}" + (f" ({source})" if source else "")
+    firsts = sorted((r[3] or "")[:10] for r in rows if r[3])
+    if applied and firsts and applied < firsts[0]:
+        return "outside", f"before yojobs' first record ({ap._short(firsts[0])})"
+    return "outside", ""
+
+
+def _esc(value) -> str:
+    return html.escape(str(value or ""))
+
+
+def _long(day: str) -> str:
+    try:
+        return date.fromisoformat(day).strftime("%-d %b %Y")
+    except ValueError:
+        return _esc(day) or "—"
+
+
+def page(apps: List[dict], seen: Iterable[Seen] = (), today: Optional[date] = None) -> str:
+    today = today or date.today()
+    seen = list(seen)
+    s = ap.summary(apps, today)
+    rows, via = [], 0
+    for n, a in enumerate(sorted(apps, key=lambda a: (a["applied"] or "9999", str(a["company"]))), 1):
+        how, why = found_by(a, seen)
+        via += how == "yojobs"
+        status = a["status"]
+        css = status.replace(" ", "-")
+        quiet = ""
+        if status == "applied" and a["applied"]:
+            try:
+                quiet = f'<div class=sub>{(today - date.fromisoformat(a["applied"])).days} days, no answer</div>'
+            except ValueError:
+                pass
+        title = _esc(a["title"]) or "<span class=sub>(role unknown)</span>"
+        if a["url"]:
+            title = f'<a href="{_esc(a["url"])}">{title}</a>'
+        notes = f'<div class=sub>{_esc(a["notes"])}</div>' if a["notes"] else ""
+        stages = "".join(f"<li>{_esc(st)}</li>" for st in a["stages"])
+        rows.append(
+            f'<tr class="st-{css}"><td class=num>{n}</td><td class=date>{_long(a["applied"])}</td>'
+            f'<td><b>{_esc(a["company"])}</b></td><td>{title}{notes}</td>'
+            f'<td><span class="badge {css}">{_esc(status)}</span>{quiet}</td>'
+            f'<td class=date>{_long(a["updated"])}</td><td><ol>{stages}</ol></td>'
+            f'<td><span class="src {how}">{"yojobs" if how == "yojobs" else "outside yojobs"}</span>'
+            f'<div class=sub>{_esc(why)}</div></td></tr>')
+    meta = _esc(ap.summary_line(s))
+    if apps:
+        meta += f" · {_esc(ap.interview_line(s))} · {via} found through yojobs, {len(apps) - via} outside it"
+    return f"""<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Your applications</title>
+<style>
+:root {{ color-scheme: light dark; --bg:#fbfaf8; --fg:#1d1d1f; --mute:#6b6b70; --line:#e4e2dd; --card:#fff; }}
+@media (prefers-color-scheme: dark) {{ :root {{ --bg:#17171a; --fg:#ececef; --mute:#9a9aa2; --line:#2e2e33; --card:#1f1f23; }} }}
+body {{ font: 14px/1.45 -apple-system, system-ui, sans-serif; background: var(--bg); color: var(--fg); margin: 2rem; }}
+h1 {{ font-size: 1.4rem; margin: 0 0 .3rem; }} p.meta {{ color: var(--mute); margin: 0 0 1.2rem; }}
+table {{ border-collapse: collapse; width: 100%; background: var(--card); border: 1px solid var(--line); }}
+th, td {{ text-align: left; vertical-align: top; padding: .55rem .7rem; border-bottom: 1px solid var(--line); }}
+th {{ position: sticky; top: 0; background: var(--card); font-size: .78rem; text-transform: uppercase;
+      letter-spacing: .04em; color: var(--mute); }}
+td.num {{ color: var(--mute); }} td.date {{ white-space: nowrap; }}
+ol {{ margin: 0; padding-left: 1.1rem; }} li {{ margin: .1rem 0; }}
+.sub {{ color: var(--mute); font-size: .82rem; margin-top: .2rem; }}
+a {{ color: inherit; text-decoration-color: var(--mute); }}
+.badge, .src {{ display: inline-block; padding: .1rem .5rem; border-radius: 999px; font-size: .8rem;
+               font-weight: 600; white-space: nowrap; }}
+.badge.interview, .badge.offer {{ background: #d9f2e3; color: #11643a; }}
+.badge.applied {{ background: #e3ecfb; color: #1f4f9c; }}
+.badge.rejected, .badge.withdrawn {{ background: #eeeceb; color: #6b6460; }}
+.badge.no-answer {{ background: #fbefd9; color: #8a5a07; }}
+.src.yojobs {{ background: #ece4fb; color: #5a32a3; }} .src.outside {{ border: 1px solid var(--line); color: var(--mute); }}
+tr.st-rejected td, tr.st-withdrawn td {{ opacity: .8; }}
+</style></head><body>
+<h1>Your applications</h1>
+<p class="meta">{meta} · as of {today:%-d %b %Y} · oldest first · from config/applications.yaml</p>
+<table><thead><tr><th>#</th><th>Applied</th><th>Company</th><th>Role</th><th>Status</th><th>Last update</th>
+<th>Stages</th><th>Found by</th></tr></thead><tbody>
+{chr(10).join(rows)}
+</tbody></table></body></html>
+"""

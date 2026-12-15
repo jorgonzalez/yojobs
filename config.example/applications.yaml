@@ -1,6 +1,6 @@
 # Your job applications (personal). yojobs marks new matches you already applied to,
 # and the weekly email lists the open ones ("follow up?" after 10 days without news).
-# Edit by hand, or: --applied <link> / --set-status <link> <status> / --applications
+# Edit by hand, or: --applied <link> / --set-status <link> <status> / --applications [--html]
 # status: applied | interview | offer | rejected | withdrawn | no answer
 applications: []
 #  - company: Acme GmbH
@@ -13,3 +13,4 @@ applications: []
 #      - 2026-12-02 application received
 #      - 2026-12-09 interview invite
 #    notes: first call with the recruiter on 9 Dec
+#    found_by: yojobs       # optional, for --html: yojobs | outside (else guessed)
