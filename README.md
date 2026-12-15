@@ -329,7 +329,8 @@ applied  company              role              status     last stage
 The terminal table shortens long names and shows only the last stage. `--html` also writes
 `config/applications.html` (git-ignored, no network needed) and opens it: every application,
 oldest first, with all its stages, notes, days without an answer, and whether yojobs had emailed
-you the job before you applied ("found by": same link, or same company with a similar title).
+you the job, or listed it as a near miss in a weekly email, before you applied ("found by": same
+link, or same company with a similar title).
 Click a column header to sort by it (again to reverse). Set `found_by: yojobs` or
 `found_by: outside` on an application to override the "found by" guess.
 

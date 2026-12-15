@@ -194,7 +194,8 @@ def applications_cli(args, config_path: Path, store: Store) -> int:
             apps = applications.read_file(path)
             print("\n".join(applications.report(apps)))
             if args.html:
-                seen = store.db.execute("SELECT url, company, title, first_seen, source FROM seen").fetchall()
+                History(store.db)  # makes sure the near_misses table exists
+                seen = applications_page.records(store.db)
                 out = path.with_name(applications_page.FILE)
                 out.write_text(applications_page.page(apps, seen))
                 print(f"\nWrote {out}")
