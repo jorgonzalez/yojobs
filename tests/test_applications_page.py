@@ -7,6 +7,7 @@ from unittest import mock
 from yojobs import applications as ap
 from yojobs import applications_page as page
 from yojobs.__main__ import main
+from yojobs.history import History
 from yojobs.models import Job
 from yojobs.store import Store
 
@@ -40,6 +41,25 @@ class FoundBy(unittest.TestCase):
 
     def test_no_records(self):
         self.assertEqual(page.found_by(APPS[0], []), ("outside", ""))
+
+
+class Records(unittest.TestCase):
+    def test_weekly_near_misses_count(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            store = Store(Path(tmp) / "db.sqlite")
+            History(store.db)
+            store.db.executemany(
+                "INSERT INTO near_misses (url, key, title, company, source, reason, found_at, digested_at) "
+                "VALUES (?, '', ?, ?, ?, 'no Kubernetes in the ad', ?, ?)",
+                [("https://rr/1", "Senior Engineering Manager, Infrastructure", "Acme Mobility GmbH",
+                  "remoterocketship", "2026-11-23T07:00:00+00:00", "2026-11-23T08:00:00+00:00"),
+                 ("https://rr/2", "Not listed yet", "Other", "linkedin", "2026-12-01T07:00:00+00:00", None)])
+            rows = page.records(store.db)
+            store.db.close()
+        self.assertEqual(len(rows), 1)
+        app = ap.entries({"applications": [{"company": "Acme Mobility GmbH", "applied": "2026-12-07",
+                                            "title": "(Senior) Engineering Manager, Infrastructure"}]})[0]
+        self.assertEqual(page.found_by(app, rows), ("yojobs", "emailed 23 Nov (weekly near miss, remoterocketship)"))
 
 
 class Page(unittest.TestCase):

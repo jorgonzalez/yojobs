@@ -1,7 +1,8 @@
 """`--applications --html`: your applications as one HTML page (config/applications.html, personal,
 git-ignored), oldest first, with every stage and whether yojobs had emailed you the job.
 
-"Found by" comes from yojobs' `seen` table (the jobs it emailed): the same link, or the same company
+"Found by" comes from what yojobs showed you (`records()`: the jobs it emailed, and the near misses
+listed in a weekly email): the same link, or the same company
 with the same / a similar title, emailed on or before the day you applied. `found_by: yojobs | outside`
 on an application overrides that guess (e.g. a repost under another company name); `notes` show too.
 The page needs no network: one file, inline styles and script, light and dark; click a
@@ -18,6 +19,14 @@ from .store import norm_company, norm_title, similar_titles
 
 FILE = "applications.html"
 Seen = Tuple[str, str, str, str, str]   # url, company, title, first_seen, source
+
+
+def records(db) -> List[Seen]:
+    """What yojobs showed you: the jobs it emailed, and the near misses listed in a weekly email
+    (dated by that email, labelled "weekly near miss")."""
+    return db.execute("SELECT url, company, title, first_seen, source FROM seen UNION ALL "
+                      "SELECT url, company, title, digested_at, 'weekly near miss, ' || source FROM near_misses "
+                      "WHERE digested_at IS NOT NULL AND digested_at != ''").fetchall()
 
 
 def found_by(app: dict, seen: Iterable[Seen]) -> Tuple[str, str]:
