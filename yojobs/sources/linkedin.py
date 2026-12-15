@@ -104,6 +104,24 @@ SEARCH_PAUSE = (20, 40)
 PAGE_PAUSE = (8, 15)
 
 
+def fill_from_freehire(jobs, limit: int = 10, ad_text=None) -> int:
+    """Ad text for LinkedIn jobs whose page we couldn't read, from freehire's copy of the same
+    posting (its API, no LinkedIn request). At most `limit` jobs per run; -> how many were filled."""
+    if not jobs:
+        return 0
+    if ad_text is None:
+        from .freehire import ad_text
+    filled = 0
+    for job in jobs[:limit]:
+        text = ad_text(job.url)
+        if text:
+            job.description = text
+            job.source_notes = list(job.source_notes) + ["ad text from freehire (LinkedIn refused the page)"]
+            filled += 1
+    say(f"    linkedin: ad text from freehire for {filled}/{min(len(jobs), limit)} jobs LinkedIn didn't show")
+    return filled
+
+
 def pause_range(value, default):
     """[low, high] seconds from the config (a single number means exactly that), else default."""
     if isinstance(value, (int, float)):
@@ -285,6 +303,9 @@ def _fetch(cfg, since, scrape_jobs, set_logger_level, LinkedIn, DescriptionForma
             # "no restriction" for a remote job, so take the job page's location instead.
             if not job.location and page_location:
                 job.location = page_location
+    # LinkedIn refused (429) or failed some job pages: freehire often keeps the same ad's text
+    if candidates and cfg.get("freehire_fallback", True):
+        fill_from_freehire([j for j in candidates if not j.description], int(cfg.get("freehire_fallback_max", 10)))
     # Decide remote for every job from the wording, not LinkedIn's filter.
     for job in jobs.values():
         where = remote_evidence(job.title, job.description)

@@ -204,6 +204,9 @@ def still_near_miss(job: Job, profile: dict) -> bool:
     return apply(job, profile, check_all_of=False, check_place=False)
 
 
+NO_AD_TEXT = "ad text not available"   # a near miss we couldn't judge: sources may try again
+
+
 def near_miss(job: Job, profile: dict) -> str:
     """For a job the profile rejected: if it fails ONLY the required words
     (all_of), say which ones are missing; otherwise "". Used for the weekly
@@ -212,7 +215,7 @@ def near_miss(job: Job, profile: dict) -> str:
     if not all_of or not apply(job, profile, check_all_of=False):
         return ""
     if not job.description:
-        return "ad text not available"
+        return NO_AD_TEXT
     text = _text(job, profile.get("all_of_in") or ["title", "description", "tags"])
     missing = [a.split("|")[0] for a in all_of if not _hits([a], text)]
     return f"no {', '.join(missing)} in the ad" if missing else ""
