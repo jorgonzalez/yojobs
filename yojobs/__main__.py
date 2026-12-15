@@ -10,11 +10,12 @@ from __future__ import annotations
 import argparse
 import sys
 import time
+import webbrowser
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 from . import filter as jobfilter
-from . import __version__, applications, company_lists, enrich, liveness, logs, mailer, matching, rolelevel, weekly, workmode
+from . import __version__, applications, applications_page, company_lists, enrich, liveness, logs, mailer, matching, rolelevel, weekly, workmode
 from .history import History, SourceRun
 from . import progress
 from .progress import note, say, step
@@ -57,6 +58,8 @@ def main(argv=None) -> int:
     ap.add_argument("--set-status", nargs=2, metavar=("LINK", "STATUS"),
                     help="change an application's status: " + " | ".join(applications.STATUSES))
     ap.add_argument("--applications", action="store_true", help="list your applications")
+    ap.add_argument("--html", action="store_true",
+                    help="with --applications: write config/applications.html (every stage) and open it")
     ap.add_argument("-v", "--verbose", action="store_true",
                     help="print every step on its own line (default: one status line)")
     args = ap.parse_args(argv)
@@ -188,7 +191,14 @@ def applications_cli(args, config_path: Path, store: Store) -> int:
             a = applications.set_status(path, *args.set_status)
             print(f"Updated: {a['company']} — {a['title']}: {a['status']} ({a['updated']})")
         if args.applications:
-            print("\n".join(applications.report(applications.read_file(path))))
+            apps = applications.read_file(path)
+            print("\n".join(applications.report(apps)))
+            if args.html:
+                seen = store.db.execute("SELECT url, company, title, first_seen, source FROM seen").fetchall()
+                out = path.with_name(applications_page.FILE)
+                out.write_text(applications_page.page(apps, seen))
+                print(f"\nWrote {out}")
+                webbrowser.open(out.resolve().as_uri())
     except applications.ApplicationsError as exc:
         note(f"Applications: {exc}")
         return 1

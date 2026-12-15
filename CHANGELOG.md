@@ -4,6 +4,12 @@ One version per merged pull request, tagged `vX.Y.Z` on its merge commit.
 `[feat]` raises the minor version (0.5.0 → 0.6.0); `[fix]`, `[docs]`, `[chore]` and
 other types raise the patch version (0.5.0 → 0.5.1).
 
+## v0.42.0 — #79 [feat][applications] HTML page of your applications
+- `--applications --html` writes `config/applications.html` and opens it: every application,
+  oldest first, with all stages, notes, days without an answer and its status, untruncated.
+- "Found by" shows whether yojobs emailed you the job before you applied (same link, or same
+  company with a similar title); optional `found_by: yojobs | outside` overrides it.
+
 ## v0.41.0 — #78 [feat][applications] Stages per application and a summary report
 - `applications.yaml` entries get `stages` ("<date> <what>", oldest first; `--applied` and
   `--set-status` add one).
