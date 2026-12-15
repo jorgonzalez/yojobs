@@ -53,6 +53,14 @@ class Page(unittest.TestCase):
         self.assertIn("(role unknown)", out)
         self.assertLess(out.index("FINN"), out.index("KNIME"))         # oldest first
 
+    def test_sort_keys(self):
+        out = page.page(APPS, SEEN, today=date(2026, 12, 15))
+        self.assertIn('<td class=date data-sort="2026-11-17">', out)   # ISO dates sort right
+        self.assertIn('<td data-sort="1"><span class="badge interview">', out)  # pipeline order
+        self.assertIn('<td data-sort="2"><ol>', out)                   # number of stages
+        self.assertIn('<th data-type=num>#</th>', out)
+        self.assertIn("addEventListener", out)
+
     def test_empty(self):
         self.assertIn("No applications recorded yet", page.page([], []))
 
