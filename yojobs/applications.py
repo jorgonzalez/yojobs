@@ -1,4 +1,7 @@
-"""Your job applications, in config/applications.yaml (personal, git-ignored, read fresh every run):
+"""Your job applications, in config/applications.yaml (optional, personal, git-ignored, read fresh every run).
+Off until that file exists (`--applied <link>` creates it, or copy config.example/optional/applications.yaml):
+without it, emails show nothing about applications and `--applications` says tracking is off.
+
 
     applications:
       - company: 1GLOBAL
@@ -11,9 +14,11 @@
           - 2026-12-02 application received
           - 2026-12-04 recruiter call
         notes: confirmation email 4 Dec
+        found_by: outside   # optional: yojobs | outside (else guessed from the jobs yojobs emailed)
 
 Edit it by hand, or with `--applied <link>` / `--set-status <link> <status>` / `--applications`
-(a summary: how many, per status, how many reached an interview, then one line per application).
+(a summary: how many, per status, how many reached an interview, then one line per application;
+add `--html` for a full page with every stage, see applications_page.py).
 yojobs uses it to mark a new match you already applied to ("⚠ you applied 2 Dec"), and the weekly
 email lists the open ones, with "follow up?" after FOLLOW_UP_DAYS without news.
 Idea from career-ops' tracker and follow-up cadence.
@@ -56,7 +61,7 @@ def entries(cfg: dict) -> List[dict]:
     for raw in cfg.get("applications") or []:
         if not isinstance(raw, dict):
             continue
-        e = {k: raw.get(k) for k in ("company", "title", "url", "applied", "status", "updated", "stages", "notes")}
+        e = {k: raw.get(k) for k in ("company", "title", "url", "applied", "status", "updated", "stages", "notes", "found_by")}
         e = {k: ("" if v is None else v) for k, v in e.items()}
         e["applied"], e["updated"] = _day(e["applied"]), _day(e["updated"]) or _day(e["applied"])
         e["stages"] = _stages(e["stages"])
@@ -197,7 +202,7 @@ def read_file(path: Path) -> List[dict]:
 
 def write_file(path: Path, apps: List[dict]) -> None:
     clean = [{k: v for k, v in a.items() if v not in ("", None, []) and k in
-              ("company", "title", "url", "applied", "status", "updated", "stages", "notes")} for a in apps]
+              ("company", "title", "url", "applied", "status", "updated", "stages", "notes", "found_by")} for a in apps]
     path.write_text(HEADER + yaml.safe_dump({"applications": clean}, sort_keys=False, allow_unicode=True, width=110))
 
 

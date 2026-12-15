@@ -4,6 +4,17 @@ One version per merged pull request, tagged `vX.Y.Z` on its merge commit.
 `[feat]` raises the minor version (0.5.0 → 0.6.0); `[fix]`, `[docs]`, `[chore]` and
 other types raise the patch version (0.5.0 → 0.5.1).
 
+## v0.42.0 — #79 [feat][applications] HTML page of your applications
+- `--applications --html` writes `config/applications.html` and opens it (click a header to sort): every application,
+  oldest first, with all stages, notes, days without an answer and its status, untruncated.
+- Status colours: interview green, applied blue, rejected red.
+- Application tracking is fully optional: the example moved to `config.example/optional/`, so
+  `cp -R config.example config` no longer turns it on; without `config/applications.yaml`,
+  `--applications` says tracking is off and `--html` writes nothing.
+- "Found by" shows whether yojobs emailed you the job, or listed it as a weekly near miss, before
+  you applied (same link, or same company with a similar title); optional
+  `found_by: yojobs | outside` overrides it.
+
 ## v0.41.0 — #78 [feat][applications] Stages per application and a summary report
 - `applications.yaml` entries get `stages` ("<date> <what>", oldest first; `--applied` and
   `--set-status` add one).
