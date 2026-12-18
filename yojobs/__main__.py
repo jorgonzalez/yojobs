@@ -15,7 +15,7 @@ from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 from . import filter as jobfilter
-from . import __version__, applications, applications_page, company_lists, employer, enrich, liveness, logs, mailer, matching, rolelevel, weekly, workmode
+from . import __version__, applications, applications_page, company_lists, employer, enrich, liveness, logs, mailer, matching, reposts, rolelevel, weekly, workmode
 from .history import History, SourceRun
 from . import progress
 from .progress import note, say, step
@@ -275,6 +275,7 @@ def match_report(outcomes, emailed: bool = True) -> list[str]:
         what = f"{j.company} — {j.title} ({j.source})"[:110]
         if kind == "new":
             why = "emailed now" if emailed else ""
+            why += f" (seen before: {j.seen_before})" if j.seen_before else ""
         elif kind == "sent":
             via = [] if title == j.title else [f'as "{title[:60]}"']
             via += [] if source == j.source else [f"from {source}"]
@@ -415,6 +416,10 @@ def run(args, cfg: dict, store: Store, days: float):
     results.sort(key=lambda j: (j.score, j.published or since), reverse=True)
 
     new, outcomes = store.sort_matches(results)
+    # reposts / changed ads of jobs you've seen, and jobs you applied to: still emailed, in their own section
+    again = reposts.mark(new, store, apps)
+    if again:
+        note(f"{again} of them seen before (repost, changed ad or applied)")
     # optional CV match (config/matching.yaml): score the new jobs, best first; never hides any
     matching.score_jobs(new, cfg, ROOT, store.db)
     new = matching.by_score(new)

@@ -242,6 +242,31 @@ class Store:
         return next(((c or "", t or "", s or "", f or "") for c, t, s, f, ad in rows
                      if copy_of(job, c or "", t or "", ad or "")), None)
 
+    def earlier_version(self, job: Job) -> Optional[Tuple[str, str, str, str]]:
+        """(title, url, "emailed" | "near miss", date) of an earlier ad of the same company with another
+        title but mostly the same text (`same_text`): a repost or a changed ad, e.g.
+        "(Senior) Engineering Manager, Infrastructure" renamed "Engineering Manager, Infrastructure & Operations"
+        with most of the text unchanged. Any age; the oldest version wins."""
+        company = norm_company(job.company)
+        if not company or not (job.description or "").strip():
+            return None
+        rows = [(t, u, "emailed", f, ad) for t, u, f, ad in self.db.execute(
+            "SELECT title, url, first_seen, ad FROM seen WHERE substr(key, 1, ?) = ? AND ad IS NOT NULL",
+            (len(company) + 1, company + "|"))]
+        try:  # the near misses table belongs to History; it may not exist yet
+            rows += [(t, u, "near miss", f, d) for t, u, c, f, d in self.db.execute(
+                "SELECT title, url, company, found_at, description FROM near_misses WHERE description IS NOT NULL")
+                if norm_company(c or "") == company]
+        except sqlite3.OperationalError:
+            pass
+        title = norm_title(job.title)
+        for t, u, kind, first, text in sorted(rows, key=lambda r: r[3] or ""):
+            if u == job.url or norm_title(t or "") == title:
+                continue
+            if same_text(job.description, text or ""):
+                return t or "", u or "", kind, (first or "")[:10]
+        return None
+
     def is_seen(self, job: Job) -> bool:
         return self.sent_before(job) is not None
 

@@ -97,16 +97,15 @@ def interviewed(app: dict) -> bool:
 
 
 def find(apps: List[dict], job: Job) -> Optional[dict]:
-    """The application for this job: the same link, or the same company with the same / a similar title."""
+    """The application for this job: the same link, or the same company with the same / a similar title.
+    Applied twice to the same job (e.g. once through a job site, later directly): the latest."""
     company = norm_company(job.company)
     for a in apps:
         if a["url"] and a["url"] == job.url:
             return a
-    for a in apps:
-        if company and norm_company(str(a["company"])) == company and (
-                norm_title(str(a["title"])) == norm_title(job.title) or similar_titles(str(a["title"]), job.title)):
-            return a
-    return None
+    same = [a for a in apps if company and norm_company(str(a["company"])) == company and (
+            norm_title(str(a["title"])) == norm_title(job.title) or similar_titles(str(a["title"]), job.title))]
+    return max(same, key=lambda a: a["applied"] or "") if same else None
 
 
 def _short(day: str) -> str:
