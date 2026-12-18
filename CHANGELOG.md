@@ -4,6 +4,16 @@ One version per merged pull request, tagged `vX.Y.Z` on its merge commit.
 `[feat]` raises the minor version (0.5.0 → 0.6.0); `[fix]`, `[docs]`, `[chore]` and
 other types raise the patch version (0.5.0 → 0.5.1).
 
+## v0.45.0 — #85 [feat][email] Re-send changed ads and jobs still listed after a rejection
+
+- An emailed job (same link) whose ad text has changed a lot since (less than 70% the same) is emailed
+  once more in the "Jobs you've seen before" section: "ad changed since it was emailed 4 Feb".
+  Emailed jobs saved without ad text get it quietly on the next run (`Store.changed_ad`).
+- A fitting job from an application you were rejected from or withdrew from that is still listed 14+ days
+  later is emailed once, even if the ad is older than the run's window: "still advertised 30 days after
+  your rejection (2 Mar)". New `reminders` table, so each application is reminded only once.
+- Before, dedupe hid both: the link or title had been sent already, or the ad was too old for the window.
+
 ## v0.44.2 — #84 [chore][tests] More made-up company names in tests, docs and examples
 
 - Tests, fixtures, comments, the README sample output and the changelog use made-up company names

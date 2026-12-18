@@ -356,6 +356,14 @@ section at the end, "Jobs you've seen before (reposted, changed or applied)", ea
 (`was "…" · near miss 23 Nov`) and where your application stands. The subject says
 "2 new jobs + 1 seen before". This works without `applications.yaml` too (reposts only).
 
+Two more cases come back once, in the same section, although yojobs had already sent them:
+- **Changed ad:** the same link, but less than 70% of the ad text is still the same as when it was
+  emailed (`ad changed since it was emailed 4 Feb (was "…")`). Small edits don't count. Jobs emailed
+  before ad texts were saved get their text saved quietly on the next run, and are compared from then on.
+- **Still advertised after a rejection:** a fitting job from an application you were rejected from (or
+  withdrew from) is still listed 14 days or more later, even if the ad is older than the run's window
+  (`still advertised 30 days after your rejection (2 Mar)`). Once per application.
+
 The weekly email lists the open
 applications under the same counts, with "follow up?" after 10 days without a status change.
 
