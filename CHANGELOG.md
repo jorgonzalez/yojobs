@@ -4,6 +4,18 @@ One version per merged pull request, tagged `vX.Y.Z` on its merge commit.
 `[feat]` raises the minor version (0.5.0 → 0.6.0); `[fix]`, `[docs]`, `[chore]` and
 other types raise the patch version (0.5.0 → 0.5.1).
 
+## v0.44.0 — #82 [feat][email] Section for jobs you've seen before (reposts, changes)
+- A new match whose ad text mostly matches an earlier ad of the same company under another title
+  (emailed or near miss, any age; same 8-word-run test as copied ads) is a repost or a changed
+  ad: it is still emailed, but in its own last section, "Jobs you've seen before (reposted,
+  changed or applied)", with `was "<old title>" · <emailed|near miss> <date>`. Jobs you applied
+  to go there too. The subject counts them ("2 new jobs + 1 seen before").
+- A repost of a job you applied to gets "⚠ you applied …" through its earlier version, even when
+  the title changed too much to match the application.
+- Applied twice to the same job: the latest application is shown.
+- Case: a renamed ad ("(Senior) Engineering Manager, Infrastructure" → "Engineering Manager,
+  Infrastructure & Operations") was emailed as a brand-new job.
+
 ## v0.43.1 — #81 [fix][sources] Real employer name from the job's own board link
 - An aggregator job whose link is an Ashby, Greenhouse or Lever board gets the board's name when
   the company it was listed under has nothing in common with it; the email notes "listed as
