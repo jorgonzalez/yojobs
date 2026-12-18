@@ -15,7 +15,7 @@ from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 from . import filter as jobfilter
-from . import __version__, applications, applications_page, company_lists, enrich, liveness, logs, mailer, matching, rolelevel, weekly, workmode
+from . import __version__, applications, applications_page, company_lists, employer, enrich, liveness, logs, mailer, matching, rolelevel, weekly, workmode
 from .history import History, SourceRun
 from . import progress
 from .progress import note, say, step
@@ -360,6 +360,8 @@ def run(args, cfg: dict, store: Store, days: float):
         # a source may have asked for more than the run's window (LinkedIn: per-search lookback)
         start = min(since, scfg.get("_window_start") or since)
         recent = [j for j in jobs if j.published is None or j.published >= start]
+        for j in recent:  # an aggregator's wrong company name: the job's own board knows better
+            employer.fix_company(j)
         if blocked:
             recent = [j for j in recent if _company_key(j.company) not in blocked]
         if not args.all:
