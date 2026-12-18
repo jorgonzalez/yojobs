@@ -251,6 +251,8 @@ Only explicit wording counts, and it is a note, never a filter.
 Each job also gets a `Reviews: Kununu · Glassdoor` line: search links for the company's
 employer reviews (legal forms such as GmbH or Inc. left out). yojobs never opens these pages,
 since both sites block scripts; you open them in your own browser.
+When an aggregator files a job under the wrong company but links to the employer's own
+Ashby, Greenhouse or Lever board, the board's name is used (the email notes the old one).
 
 On-site / hybrid jobs get a work-mode hint next to the location, e.g.
 `Berlin (hybrid · 2-3 office days/week)`. It comes from the job board when it states
