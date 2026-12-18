@@ -95,18 +95,30 @@ def _match_html(m: dict) -> str:
             + "</div>")
 
 
+AGAIN_HEADING = "Jobs you've seen before (reposted, changed or applied)"
+
+
 def render(jobs: List[Job], stats: Sequence[Tuple[str, str, str]],
            warnings: Sequence[str] = ()) -> Tuple[str, str]:
     """Return (plain_text, html) bodies."""
     lines, rows = [], []
     if warnings:
         lines += ["Source warnings:"] + [f"  ! {w}" for w in warnings] + [""]
-    for j in jobs:
+    # jobs you've seen before (reposts, changed ads, applied) come last, under their own heading
+    fresh = [j for j in jobs if not j.seen_before]
+    again = [j for j in jobs if j.seen_before]
+    for j in fresh + again:
+        if again and j is again[0]:
+            lines += [AGAIN_HEADING, ""]
+            rows.append(f'<tr><td colspan="2" style="padding:18px 0 4px;font-size:14px;font-weight:600;color:#7c2d12;'
+                        f'border-bottom:2px solid #fdba74">{html.escape(AGAIN_HEADING)}</td></tr>')
         date = j.published.strftime("%d %b") if j.published else ""
         place = _short(j.location, 60) + (f" ({j.work_hint})" if j.work_hint else "")
         meta = " · ".join(x for x in [j.company, place.strip(), j.salary, f"{j.source} {date}".strip()] if x)
         note = f"  ({'; '.join(j.notes)})" if j.notes else ""
         lines += [f"[{j.score}] {j.title}{note}", f"    {meta}", f"    matched: {', '.join(j.matched)}"]
+        if j.seen_before:
+            lines += [f"    seen before: {j.seen_before}"]
         if j.match:
             lines += [f"    {match_line(j.match)}"] + ([f"    {j.match['summary']}"] if j.match.get("summary") else [])
         reviews = review_links(j.company)
@@ -121,7 +133,8 @@ def render(jobs: List[Job], stats: Sequence[Tuple[str, str, str]],
             f'<td style="padding:10px 0 10px 10px;border-bottom:1px solid #e5e5e5">'
             f'<a href="{e(j.url)}" style="font-size:15px;font-weight:600;color:#1a1a1a;text-decoration:none">{e(j.title)}</a>'
             f'<div style="font-size:13px;color:#555;margin-top:2px">{e(meta)}</div>'
-            f'<div style="font-size:12px;color:#888;margin-top:2px">{e(", ".join(j.matched))}'
+            + (f'<div style="font-size:12px;color:#7c2d12;margin-top:2px">↻ {e(j.seen_before)}</div>' if j.seen_before else "")
+            + f'<div style="font-size:12px;color:#888;margin-top:2px">{e(", ".join(j.matched))}'
             + (f' · <span style="color:#b45309">{e("; ".join(j.notes))}</span>' if j.notes else "")
             + '</div>' + (_match_html(j.match) if j.match else "")
             + (f'<div style="font-size:12px;color:#888;margin-top:4px">Reviews: '
@@ -151,9 +164,14 @@ def render(jobs: List[Job], stats: Sequence[Tuple[str, str, str]],
 def send(cfg: dict, jobs: List[Job], stats, warnings: Sequence[str] = ()) -> None:
     """The alert email: new jobs, plus source warnings if any (it can be sent
     with warnings only, when a source broke but no new jobs were found)."""
-    top = jobs[0].title if jobs else ""
-    if jobs:
-        subject = f"yojobs: {len(jobs)} new job{'s' if len(jobs) != 1 else ''}" + (f" — {_short(top, 60)}" if top else "")
+    fresh = [j for j in jobs if not j.seen_before]
+    again = len(jobs) - len(fresh)
+    top = (fresh or jobs)[0].title if jobs else ""
+    if fresh:
+        subject = (f"yojobs: {len(fresh)} new job{'s' if len(fresh) != 1 else ''}"
+                   + (f" + {again} seen before" if again else "") + (f" — {_short(top, 60)}" if top else ""))
+    elif jobs:
+        subject = f"yojobs: {again} job{'s' if again != 1 else ''} you've seen before — {_short(top, 60)}"
     else:
         subject = f"yojobs: source problem ({len(warnings)})"
     text, html_body = render(jobs, stats, warnings)
