@@ -4,6 +4,11 @@ One version per merged pull request, tagged `vX.Y.Z` on its merge commit.
 `[feat]` raises the minor version (0.5.0 → 0.6.0); `[fix]`, `[docs]`, `[chore]` and
 other types raise the patch version (0.5.0 → 0.5.1).
 
+## v0.44.2 — #84 [chore][tests] More made-up company names in tests, docs and examples
+
+- Tests, fixtures, comments, the README sample output and the changelog use made-up company names
+  instead of real ones; three boards left the example `companies.yaml`. No behaviour change.
+
 ## v0.44.1 — #83 [chore][docs] Made-up examples in tests, README and changelog
 - Examples in tests, the README and older changelog entries use made-up companies (Acme, Globex,
   Initech…) instead of real application records and scores. No behaviour change.
