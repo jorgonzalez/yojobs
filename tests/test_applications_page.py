@@ -21,7 +21,7 @@ APPS = ap.entries({"applications": [
     {"company": "Wonka", "title": "", "url": "https://jobs.example/wonka/1", "applied": "2026-12-02"},
 ]})
 SEEN = [
-    ("https://li/1", "Vandelay", "Team Lead - Site Reliability Engineering (m/f/d) in Berlin or Konstanz",
+    ("https://li/1", "Vandelay", "Team Lead - Site Reliability Engineering (m/f/d) in Berlin or Freiburg",
      "2026-11-17T08:00:00+00:00", "linkedin"),
     ("https://h/2", "Initrode", "Integration Team Lead", "2026-11-16T08:00:00+00:00", "himalayas"),
     ("https://c/3", "Soylent", "EM Platform", "2026-12-08T08:00:00+00:00", "companies"),

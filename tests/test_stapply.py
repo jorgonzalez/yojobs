@@ -11,9 +11,9 @@ ROWS = [
     {"url": "https://x.bamboohr.com/careers/1", "title": "Platform Engineering Lead", "company": "Acme",
      "location": "Remote", "locations": None, "country_iso": None, "is_remote": True, "workplace_type": "remote",
      "posted_at": POSTED},
-    {"url": "https://x.bamboohr.com/careers/2", "title": "Team Lead SRE", "company": "Knime",
-     "location": "Konstanz, Germany",
-     "locations": '[{"label":"Konstanz, Germany"},{"label":"Berlin, Germany","country_iso":"DE"}]',
+    {"url": "https://x.bamboohr.com/careers/2", "title": "Team Lead SRE", "company": "Datalyst",
+     "location": "Freiburg, Germany",
+     "locations": '[{"label":"Freiburg, Germany"},{"label":"Berlin, Germany","country_iso":"DE"}]',
      "country_iso": "DE", "is_remote": None, "workplace_type": "hybrid", "posted_at": POSTED},
     {"url": "https://x.bamboohr.com/careers/3", "title": "Accountant", "company": "Acme", "location": "Berlin",
      "locations": None, "country_iso": "DE", "is_remote": False, "workplace_type": None, "posted_at": POSTED},
@@ -66,15 +66,15 @@ class Fetch(unittest.TestCase):
         self.assertEqual(cfg["_window_start"], NOW - timedelta(days=1))
 
     def test_fields(self):
-        lead, knime, other = run(FakeDB())[0]
+        lead, datalyst, other = run(FakeDB())[0]
         self.assertEqual((lead.remote, lead.work_mode), (True, "remote"))
-        self.assertEqual((knime.location, knime.remote), ("Konstanz, Germany; Berlin, Germany", False))
+        self.assertEqual((datalyst.location, datalyst.remote), ("Freiburg, Germany; Berlin, Germany", False))
         self.assertIsNone(other.remote)
         self.assertEqual(lead.published.isoformat()[:16], POSTED[:16])
 
     def test_known_jobs_get_no_ad_text(self):
         db = FakeDB()
-        jobs, _ = run(db, _known=lambda j: j.company == "Knime")
+        jobs, _ = run(db, _known=lambda j: j.company == "Datalyst")
         self.assertEqual(db.calls[1][1], [["https://x.bamboohr.com/careers/1"]])
 
     def test_each_snapshot_read_once_then_since_last_read(self):

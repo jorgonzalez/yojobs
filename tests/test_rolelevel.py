@@ -10,13 +10,13 @@ SCOUT24 = ("As Technical Lead, you will set the platform's technical direction a
 RIVERTY = ("In this role, you lead our Tech Operations area. Through the Team Leads of ITSM, 2nd Level IT Support "
            "and our central Observability Platform, you build the operational foundation. Proven experience "
            "leading leaders in IT operations, SRE or platform environments.")
-JUSTMARKETS = "3+ years in an engineering management role, including managing Engineering Managers"
-MISTRAL = ("Your reports are Engineering Managers and Team Leads. Manage and grow your managers. You have led "
+TRADENEST = "3+ years in an engineering management role, including managing Engineering Managers"
+NIMBUS = ("Your reports are Engineering Managers and Team Leads. Manage and grow your managers. You have led "
            "engineering organisations as a manager of managers, running several teams through their leads at once.")
 SYNTHESIA = "Proven experience leading Engineering Managers and multiple engineering teams"
 ASHBY_EM = ("For junior EMs we try to stay within 6 direct reports. You love being technical and can hold in-depth "
             "conversations with direct reports from infra to backend to frontend.")
-ICEYE_EM = ("Lead, hire, and develop the Platform Engineering team including performance management. "
+ORBITEX_EM = ("Lead, hire, and develop the Platform Engineering team including performance management. "
             "You do not need to be the team's strongest engineer.")
 
 
@@ -31,12 +31,12 @@ class Flags(unittest.TestCase):
             self.assertEqual(flags(text), [IC], text)
 
     def test_second_line(self):
-        for text in [RIVERTY, JUSTMARKETS, MISTRAL, SYNTHESIA,
+        for text in [RIVERTY, TRADENEST, NIMBUS, SYNTHESIA,
                      "Experience managing managers and function heads."]:
             self.assertEqual(flags(text), [SECOND_LINE], text)
 
     def test_first_line_or_no_statement(self):
-        for text in [ASHBY_EM, ICEYE_EM,
+        for text in [ASHBY_EM, ORBITEX_EM,
                      "Work closely with Engineering Managers and Product Managers.",
                      "Work closely with Founders and Team Leads to improve hiring workflows.",
                      "You grew from an individual contributor into management.",

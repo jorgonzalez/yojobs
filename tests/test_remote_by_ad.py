@@ -4,9 +4,9 @@ from yojobs import filter as jobfilter
 from yojobs.models import Job
 from yojobs.workmode import office_required, remote_offered
 
-# trimmed from JustMarkets' "Group engineering manager of SRE & Observability" (location "Europe",
+# trimmed from TradeNest' "Group engineering manager of SRE & Observability" (location "Europe",
 # no work mode): the benefits list is flattened into one line
-JUSTMARKETS = ("We offer 20 paid vacation days per year 10 paid sick leave days per year Public holidays as per "
+TRADENEST = ("We offer 20 paid vacation days per year 10 paid sick leave days per year Public holidays as per "
                "the company's approved Public holiday list Medical insurance Opportunity to work remotely "
                "Professional education budget Language learning budget")
 
@@ -27,7 +27,7 @@ def job(description, location="Germany", remote=None, work_mode=""):
 
 class RemoteOffered(unittest.TestCase):
     def test_offers(self):
-        for text in [FINOM, JUSTMARKETS,
+        for text in [FINOM, TRADENEST,
                      "This is a fully remote position within the EU.",
                      "We are a remote-first company.",
                      "The role can be done remotely from Germany.",
@@ -53,8 +53,8 @@ class PlaceOk(unittest.TestCase):
     def test_finom_is_in(self):
         self.assertTrue(jobfilter.place_ok(job(FINOM), PROFILE))
 
-    def test_justmarkets_europe_is_in(self):
-        self.assertTrue(jobfilter.place_ok(job(JUSTMARKETS, location="Europe"), PROFILE))
+    def test_tradenest_europe_is_in(self):
+        self.assertTrue(jobfilter.place_ok(job(TRADENEST, location="Europe"), PROFILE))
 
     def test_country_without_remote_offer_stays_out(self):
         self.assertFalse(jobfilter.place_ok(job("Join our team in Munich."), PROFILE))

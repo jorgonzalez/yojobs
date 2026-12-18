@@ -86,7 +86,7 @@ class Titles(unittest.TestCase):
         def job(location, work_mode="hybrid", description="We run everything on Kubernetes."):
             return Job("t", "Platform Team Lead", "Acme", "https://x", location=location,
                        description=description, remote=False, work_mode=work_mode)
-        self.assertTrue(F.apply(job("Remote Germany"), PROFILE))          # vivenu on Lever
+        self.assertTrue(F.apply(job("Remote Germany"), PROFILE))          # Ticketeer on Lever
         self.assertFalse(F.apply(job("Remote Germany", work_mode="onsite"), PROFILE))
         self.assertFalse(F.apply(job("Munich, Germany"), PROFILE))        # hybrid elsewhere
         self.assertFalse(F.apply(job("Remote or Hybrid - Munich"), PROFILE))

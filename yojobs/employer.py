@@ -1,7 +1,7 @@
 """The real employer of an aggregator's job, from the link to the company's own job board.
 
-Aggregators sometimes file a job under the wrong company: StartupMap listed a ClickHouse job
-(jobs.ashbyhq.com/clickhouse/...) under Langfuse, so the email and its Kununu / Glassdoor links
+Aggregators sometimes file a job under the wrong company: StartupMap listed a DataForge job
+(jobs.ashbyhq.com/dataforge/...) under Langfuse, so the email and its Kununu / Glassdoor links
 named Langfuse. When the link is an Ashby, Greenhouse or Lever
 board and the board's name has nothing in common with the given company, the board wins.
 Personio and Recruitee are left out: their addresses often carry a legal entity's name
@@ -24,19 +24,19 @@ def _letters(text: str) -> str:
 
 
 def board_slug(url: str) -> Optional[str]:
-    """'clickhouse' for https://jobs.ashbyhq.com/clickhouse/<id>; None for other links."""
+    """'dataforge' for https://jobs.ashbyhq.com/dataforge/<id>; None for other links."""
     m = _BOARD.match(url or "")
     return m.group(1) if m else None
 
 
 def board_name(slug: str) -> str:
-    """'clickhouse' -> 'Clickhouse', 'soundcloud71' -> 'Soundcloud', 'kraken-tech' -> 'Kraken Tech'."""
+    """'dataforge' -> 'Dataforge', 'soundcloud71' -> 'Soundcloud', 'kraken-tech' -> 'Kraken Tech'."""
     return re.sub(r"\d+$", "", slug).replace("-", " ").replace("_", " ").strip().title() or slug
 
 
 def related(company: str, slug: str) -> bool:
     """Does the board name belong to this company? ('SoundCloud', 'soundcloud71'), ('HubSpot', 'hubspotjobs'),
-    ('Aikido Security', 'aikidosecurity'): yes. ('Langfuse', 'clickhouse'): no."""
+    ('Aikido Security', 'aikidosecurity'): yes. ('Langfuse', 'dataforge'): no."""
     c, s = _letters(company), _letters(re.sub(r"\d+$", "", slug))
     if not c or not s:
         return True

@@ -4,6 +4,11 @@ One version per merged pull request, tagged `vX.Y.Z` on its merge commit.
 `[feat]` raises the minor version (0.5.0 → 0.6.0); `[fix]`, `[docs]`, `[chore]` and
 other types raise the patch version (0.5.0 → 0.5.1).
 
+## v0.44.2 — #84 [chore][tests] More made-up company names in tests, docs and examples
+
+- Tests, fixtures, comments, the README sample output and the changelog use made-up company names
+  instead of real ones; three boards left the example `companies.yaml`. No behaviour change.
+
 ## v0.44.1 — #83 [chore][docs] Made-up examples in tests, README and changelog
 - Examples in tests, the README and older changelog entries use made-up companies (Acme, Globex,
   Initech…) instead of real application records and scores. No behaviour change.
@@ -24,7 +29,7 @@ other types raise the patch version (0.5.0 → 0.5.1).
 - An aggregator job whose link is an Ashby, Greenhouse or Lever board gets the board's name when
   the company it was listed under has nothing in common with it; the email notes "listed as
   <old name> on <source>", and the Kununu / Glassdoor links search the real employer.
-- Case: StartupMap filed a job from `jobs.ashbyhq.com/clickhouse/...` under another company.
+- Case: StartupMap filed a job from `jobs.ashbyhq.com/dataforge/...` under another company.
 - Personio / Recruitee links are left alone (their addresses often carry a legal entity's name).
 
 ## v0.43.0 — #80 [feat][linkedin] Ad text from freehire when LinkedIn refuses; retry
@@ -107,8 +112,8 @@ other types raise the patch version (0.5.0 → 0.5.1).
   (no Kubernetes in the ad): CV match 4% < 75% → not emailed, kept for the weekly summary".
 
 ## v0.35.1 — #70 [fix][filter] Accept a city named in the ad's Location: line
-- ICEYE's "Engineering Manager - Platform Engineering" was dropped: Ashby lists it only in
-  Espoo (hybrid), while the ad says "Location: Espoo, Finland / Berlin, Germany".
+- ORBITEX's "Engineering Manager - Platform Engineering" was dropped: Ashby lists it only in
+  Tampere (hybrid), while the ad says "Location: Tampere, Finland / Berlin, Germany".
 - On-site / hybrid jobs now also pass when a short `Location:` / `Office:` / `Standort:` line
   in the ad names one of your `onsite_cities`. Cities mentioned in prose don't count.
 
@@ -130,7 +135,7 @@ other types raise the patch version (0.5.0 → 0.5.1).
   every time (before: one ad went from 8% to 65% after other ads).
 
 ## v0.34.0 — #67 [feat][companies] Read Greenhouse boards on its EU servers
-- Boards at `job-boards.eu.greenhouse.io/<id>` (e.g. JustMarkets, Finom) can now be followed:
+- Boards at `job-boards.eu.greenhouse.io/<id>` (e.g. TradeNest, Finom) can now be followed:
   `greenhouse: [eu:<id>]` in `companies.yaml`, like Lever's EU boards. Their job API is
   `boards.eu.greenhouse.io` (same format as the US one).
 - Ad text for EU Greenhouse links (title-only sources, `--match`) now comes from the EU API;
@@ -140,7 +145,7 @@ other types raise the patch version (0.5.0 → 0.5.1).
 ## v0.33.4 — #66 [fix][filter] Remote offer: only nearby "days" make it partial
 - #65's check for an ad offering remote work skipped any "sentence" that also said "days",
   to leave out "2 days remote a week". But benefits lists lose their bullets and become one
-  long sentence, so "20 paid vacation days ... Opportunity to work remotely" (JustMarkets,
+  long sentence, so "20 paid vacation days ... Opportunity to work remotely" (TradeNest,
   location "Europe") was not counted as remote and the job was dropped.
 - Now only words within ~50 characters of the remote phrase can make it occasional or
   partial ("work remotely up to 3 days per week" still doesn't count).
@@ -222,7 +227,7 @@ other types raise the patch version (0.5.0 → 0.5.1).
 
 ## v0.30.4 — #57 [fix][filter] Trust a "Remote <place>" location over a hybrid tag
 - A job tagged hybrid whose location says remote ("Remote Germany") now counts as remote,
-  so the normal region rule decides it. vivenu's Platform Team Lead on Lever was dropped
+  so the normal region rule decides it. Ticketeer's Platform Team Lead on Lever was dropped
   because "Remote Germany" isn't Berlin.
 - Locations that also say hybrid or on-site, and ads that ask for office days, are
   handled as before: the office must be in `onsite_cities`.
@@ -329,9 +334,9 @@ other types raise the patch version (0.5.0 → 0.5.1).
 - At most 10 ads per run, 2–4 s apart; a site answering 403/429 isn't asked again that run;
   a failed lookup leaves the job as before ("not verified").
 ## v0.24.1 — #42 [fix][dedupe] Ignore "in <place>" at the end of job titles
-- Knime's "Team Lead - Site Reliability Engineering (m/f/d) in Berlin or Konstanz" (LinkedIn,
+- Datalyst's "Team Lead - Site Reliability Engineering (m/f/d) in Berlin or Freiburg" (LinkedIn,
   17 Nov) came again from Welcome to the Jungle as "Team Lead Site Reliability Engineering":
-  the trailing "in Berlin or Konstanz" made the titles too different (5 of 9 words). A
+  the trailing "in Berlin or Freiburg" made the titles too different (5 of 9 words). A
   trailing "in …" clause is now dropped when the word after "in" is a place (Berlin, Germany,
   Remote, …); "Engineer in Cloud Security" stays as it is.
 
@@ -403,7 +408,7 @@ other types raise the patch version (0.5.0 → 0.5.1).
   job pages (schema.org JobPosting: full ad, exact countries, date, company) only for new
   candidates. The German section (machine-translated titles/pages) isn't used.
 - First preview (30 days): 5,362 jobs in scope, 10 candidates, 3 matches (nTopology
-  EM Distributed Computing Platform, Consensys DevOps Manager, Mimica Head of Platform).
+  EM Distributed Computing Platform, Chainworks DevOps Manager, Mimica Head of Platform).
 
 ## v0.19.0 — #31 [feat][sources] Add the Remote.com job board
 - New source `remotecom`: one search page per term of the `only: [remotecom]` group in
@@ -480,8 +485,8 @@ other types raise the patch version (0.5.0 → 0.5.1).
 
 ## v0.13.3 — #20 [fix][dedupe] Treat the same job retitled on another portal as a duplicate
 - Duplicates were only caught by an identical normalized company + title, so the same
-  job was emailed twice when portals titled it differently (Miaplaza on Himalayas and
-  Arbeitnow; Trawa on Welcome to the Jungle and StartupMap).
+  job was emailed twice when portals titled it differently (Learnbox on Himalayas and
+  Arbeitnow; Voltra on Welcome to the Jungle and StartupMap).
 - Now also: same company and titles sharing more than 65% of their words (brackets such
   as "(GCP/Kubernetes)" ignored), within dedupe_days, across runs and within a run.
   "Engineering Manager Banking Platform" vs "… AI Platform" stay two jobs.

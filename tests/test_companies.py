@@ -82,9 +82,9 @@ class Lever(unittest.TestCase):
 
 
 class Greenhouse(unittest.TestCase):
-    LIST = {"jobs": [{"id": 5057143101, "title": "Group engineering manager of SRE & Observability",
-                      "company_name": "JustMarkets Tech", "location": {"name": "Europe"},
-                      "absolute_url": "https://job-boards.eu.greenhouse.io/justmarkets_tech/jobs/5057143101",
+    LIST = {"jobs": [{"id": 1000000001, "title": "Group engineering manager of SRE & Observability",
+                      "company_name": "TradeNest Tech", "location": {"name": "Europe"},
+                      "absolute_url": "https://job-boards.eu.greenhouse.io/tradenest_tech/jobs/1000000001",
                       "first_published": "2026-11-30T10:00:00Z"}]}
 
     def urls(self, board):
@@ -99,11 +99,11 @@ class Greenhouse(unittest.TestCase):
 
     def test_us_and_eu_servers(self):
         self.assertEqual(self.urls("gitlab")[0][0], "https://boards-api.greenhouse.io/v1/boards/gitlab/jobs")
-        urls, jobs = self.urls("eu:justmarkets_tech")
-        self.assertEqual(urls, ["https://boards.eu.greenhouse.io/v1/boards/justmarkets_tech/jobs",
-                                "https://boards.eu.greenhouse.io/v1/boards/justmarkets_tech/jobs/5057143101"])
+        urls, jobs = self.urls("eu:tradenest_tech")
+        self.assertEqual(urls, ["https://boards.eu.greenhouse.io/v1/boards/tradenest_tech/jobs",
+                                "https://boards.eu.greenhouse.io/v1/boards/tradenest_tech/jobs/1000000001"])
         self.assertEqual((jobs[0].company, jobs[0].location, jobs[0].description),
-                         ("JustMarkets Tech", "Europe", "Kubernetes"))
+                         ("TradeNest Tech", "Europe", "Kubernetes"))
 
 
 class Teamtailor(unittest.TestCase):
@@ -203,7 +203,7 @@ class Deel(unittest.TestCase):
         # the list has countries but no work mode: the title check sees the job as remote
         title_ok = lambda job: "DevOps" in job.title and job.remote is True
         jobs = companies._deel("deel", title_ok=title_ok, page=page)
-        self.assertEqual([j.title for j in jobs], ["Account Executive, Mid-Market | Norway", "DevOps Team lead"])  # unlisted dropped
+        self.assertEqual([j.title for j in jobs], ["Account Executive, Mid-Market | Norway", "DevOps Chapter lead"])  # unlisted dropped
         self.assertEqual(opened, [self.DEVOPS])
         other, devops = jobs
         self.assertEqual((other.description, other.remote, other.location), ("", None, "Sweden, Norway"))
@@ -244,7 +244,7 @@ class Deel(unittest.TestCase):
         page = lambda url: self.JOB if url == self.DEVOPS else "<html></html>"
         title_ok = lambda job: jobfilter.title_ok(job, profile)
         jobs = companies._deel("deel", title_ok=title_ok, page=page)
-        self.assertEqual([j.title for j in jobs if jobfilter.apply(j, profile)], ["DevOps Team lead"])
+        self.assertEqual([j.title for j in jobs if jobfilter.apply(j, profile)], ["DevOps Chapter lead"])
 
     def test_config_accepts_deel(self):
         from yojobs.config import normalize

@@ -110,7 +110,7 @@ _REMOTE_OFFER = re.compile(
     re.IGNORECASE)
 # ...unless the words around it make it occasional or partial ("2 days remote", "occasionally work
 # remotely"). Only nearby words count: a flattened benefits list ("20 paid vacation days per year ...
-# Opportunity to work remotely", JustMarkets) is one long "sentence" whose days are about holidays.
+# Opportunity to work remotely", TradeNest) is one long "sentence" whose days are about holidays.
 _NEAR = 50
 _PARTIAL = re.compile(
     r"\b(occasional(?:ly)?|sometimes|some\s+days|partial(?:ly)?|partly|part\s+of\s+the\s+(?:week|time)|"

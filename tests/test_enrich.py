@@ -8,7 +8,7 @@ from yojobs.models import Job
 
 HERE = Path(__file__).parent
 FOUR = "https://4dayweek.io/job/engineering-manager-paas-cloud-at-sainsburys-6aa84790"
-WTTJ = "https://www.welcometothejungle.com/en/companies/knime/jobs/team-lead-site-reliability-engineering_berlin_vv6qaslz"
+WTTJ = "https://www.welcometothejungle.com/en/companies/datalyst/jobs/team-lead-site-reliability-engineering_berlin_vv6qaslz"
 PROFILE = {"groups": {"role": ["Engineering Manager", "Team Lead"], "area": ["Cloud", "Site Reliability"]},
            "all_of": ["Kubernetes|K8s"], "onsite_cities": ["Berlin"], "remote_regions": ["Germany", "Europe"]}
 
@@ -56,7 +56,7 @@ class FourDayWeek(unittest.TestCase):
 class JobPosting(unittest.TestCase):
     def test_wttj_page(self):
         d = enrich.job_posting(fixture("fixture_wttj_job.html"))
-        self.assertEqual(d.location, "Berlin, DE; Konstanz, DE")
+        self.assertEqual(d.location, "Berlin, DE; Freiburg, DE")
         self.assertIsNone(d.remote)
         self.assertIn("Kubernetes", d.description)
 
@@ -75,7 +75,7 @@ class JobPosting(unittest.TestCase):
         self.assertIsNone(enrich.job_posting("<html></html>"))
 
     def test_wttj_job_gets_description_but_keeps_its_place(self):
-        job = Job(source="welcometothejungle", title="Team Lead Site Reliability Engineering", company="Knime",
+        job = Job(source="welcometothejungle", title="Team Lead Site Reliability Engineering", company="Datalyst",
                   url=WTTJ, location="Berlin", remote=False, has_description=False)
         e = enricher({WTTJ: fixture("fixture_wttj_job.html")})
         self.assertEqual(e.enrich(job), "description")
@@ -88,20 +88,20 @@ class Ats(unittest.TestCase):
         board = {"jobs": [{"id": "60c147b4-ee4b-4d0b-aeef-57f2b018bf84", "descriptionPlain": "Kubernetes on GCP",
                            "location": "Berlin", "secondaryLocations": [{"location": "Remote - Germany"}],
                            "workplaceType": "Hybrid"}]}
-        job = Job(source="startupmap", title="Engineering Manager Platform", company="trawa",
-                  url="https://jobs.ashbyhq.com/trawa/60c147b4-ee4b-4d0b-aeef-57f2b018bf84", has_description=False)
+        job = Job(source="startupmap", title="Engineering Manager Platform", company="voltra",
+                  url="https://jobs.ashbyhq.com/voltra/60c147b4-ee4b-4d0b-aeef-57f2b018bf84", has_description=False)
         e = enricher({})
         with mock.patch.object(enrich, "get_json", return_value=board) as get:
             self.assertIn("work mode Hybrid", e.enrich(job))
-        get.assert_called_once_with("https://api.ashbyhq.com/posting-api/job-board/trawa")
+        get.assert_called_once_with("https://api.ashbyhq.com/posting-api/job-board/voltra")
         self.assertEqual((job.description, job.location, job.remote), ("Kubernetes on GCP", "Berlin, Remote - Germany", False))
         self.assertEqual(e.calls, [])                          # no page opened
 
     def test_ashby_board_with_spaces(self):
         with mock.patch.object(enrich, "get_json", return_value={"jobs": []}) as get:
             enrich.Enricher(page=None).details(
-                "https://jobs.ashbyhq.com/Superhuman%20Platform%20Inc/19eb6017-53bd-40a6-808e-65ffbcb68745")
-        get.assert_called_once_with("https://api.ashbyhq.com/posting-api/job-board/Superhuman Platform Inc")
+                "https://jobs.ashbyhq.com/Hyperion%20Platform%20Inc/19eb6017-53bd-40a6-808e-65ffbcb68745")
+        get.assert_called_once_with("https://api.ashbyhq.com/posting-api/job-board/Hyperion Platform Inc")
 
     def test_greenhouse_and_lever_links(self):
         with mock.patch.object(enrich, "get_json", return_value={"content": "&lt;p&gt;K8s&lt;/p&gt;",

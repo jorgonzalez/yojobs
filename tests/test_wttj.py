@@ -10,10 +10,10 @@ PROFILE = {"groups": {"role": ["Director", "Manager"], "area": ["Infrastructure"
 
 class SitemapUrl(unittest.TestCase):
     def test_title_city_id(self):
-        j = _job(BASE.format("en", "trawa", "engineering-manager-platform-and-it-compliance_berlin_2u2iuuho"),
+        j = _job(BASE.format("en", "voltra", "engineering-manager-platform-and-it-compliance_berlin_2u2iuuho"),
                  "2026-10-22T00:16:51+00:00")
         self.assertEqual(j.title, "Engineering Manager Platform And It Compliance")
-        self.assertEqual(j.company, "Trawa")
+        self.assertEqual(j.company, "Voltra")
         self.assertEqual(j.location, "Berlin")
         self.assertFalse(j.has_description)
 

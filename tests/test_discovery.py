@@ -20,8 +20,8 @@ class FindBoard(unittest.TestCase):
             return discovery.find_board(company)
 
     def test_name_reported_and_matching(self):
-        self.assertEqual(self.find("Distribusion Technologies GmbH", {("greenhouse", "distribusion"): "Distribusion"}),
-                         "greenhouse:distribusion")
+        self.assertEqual(self.find("Routeway Technologies GmbH", {("greenhouse", "routeway"): "Routeway"}),
+                         "greenhouse:routeway")
 
     def test_wrong_company_rejected(self):
         self.assertEqual(self.find("Remote", {("greenhouse", "remote"): "General Assembly Remote Jobs"}), "")
@@ -35,12 +35,12 @@ class FindBoard(unittest.TestCase):
 
     def test_greenhouse_eu(self):
         self.assertIn("greenhouse:eu", discovery.PROBES)
-        self.assertEqual(self.find("JustMarkets Tech", {("greenhouse:eu", "justmarketstech"): "JustMarkets Tech"}),
-                         "greenhouse:eu:justmarketstech")
+        self.assertEqual(self.find("TradeNest Tech", {("greenhouse:eu", "tradenesttech"): "TradeNest Tech"}),
+                         "greenhouse:eu:tradenesttech")
 
     def test_covered_by_an_eu_board(self):
         self.assertTrue(discovery.covered("Quantinuum", ["lever:eu:quantinuum"]))
-        self.assertTrue(discovery.covered("Mistral AI", ["ashby:mistral.ai"]))
+        self.assertTrue(discovery.covered("Nimbus AI", ["ashby:nimbus.ai"]))
 
 
 class OddAnswers(unittest.TestCase):
@@ -81,7 +81,7 @@ class Run(unittest.TestCase):
         self.tmp.cleanup()
 
     def test_checks_new_companies_once_and_suggests(self):
-        jobs = [Job(source="linkedin", title="EM Infrastructure", company="Distribusion Technologies", url="https://a"),
+        jobs = [Job(source="linkedin", title="EM Infrastructure", company="Routeway Technologies", url="https://a"),
                 Job(source="linkedin", title="Head of Platform", company="Mimica", url="https://b"),        # already configured
                 Job(source="linkedin", title="EM Cloud", company="Blocked Corp", url="https://c")]          # blocked
         self.store.mark_seen(jobs[1:])
@@ -91,23 +91,23 @@ class Run(unittest.TestCase):
 
         def probe_gh(bid):
             asked.append(bid)
-            return "Distribusion" if bid == "distribusion" else None
+            return "Routeway" if bid == "routeway" else None
         probes = fake_probes({})
         probes["greenhouse"] = probe_gh
         with mock.patch.object(discovery, "PROBES", probes), mock.patch.object(discovery.time, "sleep"), \
                 mock.patch.object(discovery, "say"):
             found = discovery.run(self.store.db, cfg)
             again = discovery.run(self.store.db, cfg)                                  # remembered: no new probes
-        self.assertEqual(found, [{"board": "greenhouse:distribusion", "company": "Distribusion Technologies",
+        self.assertEqual(found, [{"board": "greenhouse:routeway", "company": "Routeway Technologies",
                                   "example": "EM Infrastructure"}])
         self.assertEqual(again, found)
-        self.assertEqual(asked, ["distribusiontechnologies", "distribusion-technologies", "distribusion"])
+        self.assertEqual(asked, ["routewaytechnologies", "routeway-technologies", "routeway"])
         # once it's in companies.yaml it's no longer suggested
-        cfg["sources"]["companies"]["boards"].append("greenhouse:distribusion")
+        cfg["sources"]["companies"]["boards"].append("greenhouse:routeway")
         with mock.patch.object(discovery, "say"):
             self.assertEqual(discovery.run(self.store.db, cfg), [])
         text = weekly.build(self.h, {}, discoveries=found)[1]
-        self.assertIn("greenhouse: distribusion", text)
+        self.assertIn("greenhouse: routeway", text)
 
 class PinpointSampleBoards(unittest.TestCase):
     def test_sample_jobs_are_not_a_board(self):

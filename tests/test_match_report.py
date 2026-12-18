@@ -11,12 +11,12 @@ def job(title, company, source):
 class MatchReport(unittest.TestCase):
     def test_lines_and_summary(self):
         outcomes = [
-            (job("DevOps Manager", "Consensys", "remoterocketship"), "new", ("", "", "")),
-            (job("EM, Infrastructure (Remote)", "Miaplaza", "arbeitnow"), "sent",
+            (job("DevOps Manager", "Chainworks", "remoterocketship"), "new", ("", "", "")),
+            (job("EM, Infrastructure (Remote)", "Learnbox", "arbeitnow"), "sent",
              ("EM, Infrastructure", "himalayas", "2026-11-17T06:57:33+00:00")),
-            (job("EM, Infrastructure", "Miaplaza", "himalayas"), "sent",
+            (job("EM, Infrastructure", "Learnbox", "himalayas"), "sent",
              ("EM, Infrastructure", "himalayas", "2026-11-17T06:57:33+00:00")),
-            (job("DevOps Manager (Remote)", "Consensys", "startupmap"), "duplicate",
+            (job("DevOps Manager (Remote)", "Chainworks", "startupmap"), "duplicate",
              ("DevOps Manager", "remoterocketship", "")),
         ]
         lines = match_report(outcomes)
@@ -31,7 +31,7 @@ class MatchReport(unittest.TestCase):
         self.assertEqual(match_report([]), ["  summary: 0 matches: 0 new, 0 already sent before, 0 duplicates in this run"])
 
     def test_preview_wording(self):
-        lines = match_report([(job("DevOps Manager", "Consensys", "x"), "new", ("", "", ""))], emailed=False)
+        lines = match_report([(job("DevOps Manager", "Chainworks", "x"), "new", ("", "", ""))], emailed=False)
         self.assertNotIn("emailed", "\n".join(lines))
 
     def test_arrows_line_up(self):

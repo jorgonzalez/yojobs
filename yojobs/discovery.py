@@ -48,7 +48,7 @@ _NOISE = {"jobs", "job", "careers", "career", "karriere", "at", "bei", "remote",
 
 
 def same_company(a: str, b: str) -> bool:
-    """Whole words, same first word: "tado" = "tado GmbH", "Distribusion" = "Distribusion
+    """Whole words, same first word: "tado" = "tado GmbH", "Routeway" = "Routeway
     Technologies", "Get Your Guide" = "GetYourGuide"; but "Remote" != "General Assembly
     Remote Jobs" (a board that once looked like Remote.com's)."""
     if company_key(a) and company_key(a) == company_key(b):
@@ -62,8 +62,8 @@ def same_company(a: str, b: str) -> bool:
 
 
 def variants(company: str) -> List[Tuple[str, bool]]:
-    """Board ids to try -> [(id, is_full_name)], e.g. "Distribusion Technologies" ->
-    distribusiontechnologies, distribusion-technologies, distribusion (first word)."""
+    """Board ids to try -> [(id, is_full_name)], e.g. "Routeway Technologies" ->
+    routewaytechnologies, routeway-technologies, routeway (first word)."""
     words = norm_company(company).split()
     if not words:
         return []

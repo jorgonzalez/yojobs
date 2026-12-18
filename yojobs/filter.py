@@ -82,7 +82,7 @@ _OFFICE_PLACE = re.compile(r"\b(hybrid|on[\s-]?site|in[\s-]office)\b", re.IGNORE
 def is_remote(job: Job) -> bool:
     if job.remote is False and job.work_mode.lower().replace("-", "") == "hybrid" \
             and _REMOTE_PLACE.search(job.location) and not _OFFICE_PLACE.search(job.location):
-        # a "hybrid" tag on a job whose location says "Remote Germany" (vivenu on Lever):
+        # a "hybrid" tag on a job whose location says "Remote Germany" (Ticketeer on Lever):
         # the location is the more specific of the two. An ad that asks for office days
         # is still caught by place_ok's office_required check.
         return True
@@ -107,7 +107,7 @@ def remote_by_ad(job: Job, regions: List[str]) -> bool:
         and workmode.remote_offered(job.description)
 
 
-# a "Location: Espoo, Finland / Berlin, Germany" line in the ad (ICEYE on Ashby: the board's
+# a "Location: Tampere, Finland / Berlin, Germany" line in the ad (ORBITEX on Ashby: the board's
 # location field names only the first office); a short line, so prose doesn't count
 _AD_LOCATION = re.compile(
     r"^[ \t]*[-•*·]?[ \t]*(?:job[ \t]+|office[ \t]+|work[ \t]+)?(?:locations?|offices?|standorte?|arbeitsort|einsatzort)"

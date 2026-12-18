@@ -31,7 +31,7 @@ class FakeWeb:
 
 
 ASHBY_BOARD = {"jobs": [{"id": "01588154-db37-4a85-9cab-dcfe523045e1",
-                         "jobUrl": "https://jobs.ashbyhq.com/upvest/01588154-db37-4a85-9cab-dcfe523045e1"}]}
+                         "jobUrl": "https://jobs.ashbyhq.com/fundly/01588154-db37-4a85-9cab-dcfe523045e1"}]}
 PERSONIO_XML = b"<workzag-jobs><position><id>2915476</id></position></workzag-jobs>"
 
 
@@ -53,9 +53,9 @@ class IsOpen(unittest.TestCase):
         self.assertFalse(c.is_open(f"https://jobs.lever.co/acme/{uid}"))
 
     def test_ashby_board_fetched_once(self):
-        c, web = self.checker({"https://api.ashbyhq.com/posting-api/job-board/upvest": ASHBY_BOARD})
-        self.assertTrue(c.is_open("https://jobs.ashbyhq.com/upvest/01588154-db37-4a85-9cab-dcfe523045e1"))
-        self.assertFalse(c.is_open("https://jobs.ashbyhq.com/upvest/60c147b4-ee4b-4d0b-aeef-57f2b018bf84"))
+        c, web = self.checker({"https://api.ashbyhq.com/posting-api/job-board/fundly": ASHBY_BOARD})
+        self.assertTrue(c.is_open("https://jobs.ashbyhq.com/fundly/01588154-db37-4a85-9cab-dcfe523045e1"))
+        self.assertFalse(c.is_open("https://jobs.ashbyhq.com/fundly/60c147b4-ee4b-4d0b-aeef-57f2b018bf84"))
         self.assertEqual(len(web.calls), 1)
 
     def test_personio(self):

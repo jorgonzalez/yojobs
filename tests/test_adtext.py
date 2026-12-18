@@ -55,8 +55,8 @@ class Links(unittest.TestCase):
         seen = []
         with mock.patch.object(adtext, "get_json", lambda url, params=None: seen.append(url) or
                                {"title": "SRE Lead", "location": {"name": "Europe"}, "content": AD}):
-            adtext.from_url("https://job-boards.eu.greenhouse.io/justmarkets_tech/jobs/5057143101?source=LinkedIn")
-        self.assertEqual(seen, ["https://boards.eu.greenhouse.io/v1/boards/justmarkets_tech/jobs/5057143101"])
+            adtext.from_url("https://job-boards.eu.greenhouse.io/tradenest_tech/jobs/1000000001?source=LinkedIn")
+        self.assertEqual(seen, ["https://boards.eu.greenhouse.io/v1/boards/tradenest_tech/jobs/1000000001"])
 
     def test_ashby_finds_the_job_on_its_board(self):
         uid = "aefd66e4-d812-48b3-a9f6-160e19882136"

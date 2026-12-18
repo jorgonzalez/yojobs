@@ -18,9 +18,9 @@ companies:
                platformsh, yugabyte, starburst, cribl, nebius, coreweave, nirmata, stacklok, tines,
                bitwarden, buildkite, figma, adyen]
   lever:      [sysdig, scaleway, toptal, agicap, spotify]
-  ashby:      [clickhouse, supabase, posthog, temporal, kong, weaviate, airbyte, sentry,
+  ashby:      [supabase, posthog, temporal, kong, weaviate, airbyte, sentry,
                influxdata, tigerdata, doppler, zapier, buffer, oyster, camunda, miro, getyourguide,
-               n8n, upvest, pliant, taktile, parloa, enpal, trawa, lyceum, forto, choco, mimica,
+               n8n, pliant, taktile, parloa, enpal, lyceum, forto, choco, mimica,
                snyk, render, railway, coder, kubermatic, redis, prefect, astronomer, anyscale,
                modal, lambda, vanta, drata, 1password, docker, semgrep, linear, notion, tremendous,
                elevenlabs, deepl, alephalpha, babbel, doctolib, qonto, alan, pennylane, mollie]

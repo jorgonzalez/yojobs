@@ -35,7 +35,7 @@ class Normalization(unittest.TestCase):
             "Senior DevOps Engineer (100% Remote)",
             "SENIOR DEVOPS ENGINEER",
             "Senior DevOps Engineer in Berlin",
-            "Senior DevOps Engineer (m/f/d) in Berlin or Konstanz",
+            "Senior DevOps Engineer (m/f/d) in Berlin or Freiburg",
         ]:
             self.assertEqual(norm_title(t), base, t)
 
@@ -45,8 +45,8 @@ class Normalization(unittest.TestCase):
         self.assertNotEqual(norm_title("Senior SRE"), norm_title("Junior SRE"))
         self.assertNotEqual(norm_title("DevOps Engineer (Kubernetes)"), norm_title("DevOps Engineer"))
         self.assertNotEqual(norm_title("Engineer in Cloud Security"), norm_title("Engineer"))
-        self.assertEqual(norm_title("Team Lead - Site Reliability Engineering (m/f/d) in Berlin or Konstanz"),
-                         norm_title("Team Lead Site Reliability Engineering"))   # Knime, LinkedIn vs WTTJ
+        self.assertEqual(norm_title("Team Lead - Site Reliability Engineering (m/f/d) in Berlin or Freiburg"),
+                         norm_title("Team Lead Site Reliability Engineering"))   # Datalyst, LinkedIn vs WTTJ
 
 
 class Dedupe(unittest.TestCase):
@@ -94,10 +94,10 @@ class Dedupe(unittest.TestCase):
         self.assertEqual(self.store.filter_new([job("Senior DevOps Engineer", url="https://wwr/1")]), [])
 
     def test_sort_matches_says_why(self):
-        self.store.mark_seen([job("Hands-on Engineering Manager, Infrastructure", "Miaplaza", "https://himalayas/m", "himalayas")])
-        sent = job("Hands-on Engineering Manager, Infrastructure (Remote)", "Miaplaza Inc", "https://arbeitnow/m", "arbeitnow")
-        fresh = job("DevOps Manager", "Consensys", source="remoterocketship")
-        repeat = job("DevOps Manager (Remote)", "Consensys", source="startupmap")
+        self.store.mark_seen([job("Hands-on Engineering Manager, Infrastructure", "Learnbox", "https://himalayas/m", "himalayas")])
+        sent = job("Hands-on Engineering Manager, Infrastructure (Remote)", "Learnbox Inc", "https://arbeitnow/m", "arbeitnow")
+        fresh = job("DevOps Manager", "Chainworks", source="remoterocketship")
+        repeat = job("DevOps Manager (Remote)", "Chainworks", source="startupmap")
         new, outcomes = self.store.sort_matches([sent, fresh, repeat])
         self.assertEqual(new, [fresh])
         kinds = [(j.source, kind) for j, kind, _ in outcomes]
@@ -123,7 +123,7 @@ class SimilarTitles(unittest.TestCase):
                 ("Engineering Manager Platform And It Compliance", "Engineering Manager - Platform and IT & Compliance"),
                 ("Senior Engineering Manager, Platform", "Engineering Manager Platform (m/w/d)"),
                 ("Head of Platform (Infrastructure & DevOps)", "Head of Platform – Infrastructure, DevOps"),
-                ("Team Lead - Site Reliability Engineering (m/f/d) in Berlin or Konstanz",
+                ("Team Lead - Site Reliability Engineering (m/f/d) in Berlin or Freiburg",
                  "Team Lead Site Reliability Engineering")]
         different = [("Engineering Manager Banking Platform", "Engineering Manager Ai Engineering Ai Platform"),
                      ("Engineering Manager Platform", "Engineering Manager Data"),
@@ -140,11 +140,11 @@ class SimilarTitles(unittest.TestCase):
         from pathlib import Path as P
         with tempfile.TemporaryDirectory() as d:
             store = Store(P(d) / "db.sqlite")
-            first = Job(source="himalayas", title="Hands-on Engineering Manager, Infrastructure", company="Miaplaza",
+            first = Job(source="himalayas", title="Hands-on Engineering Manager, Infrastructure", company="Learnbox",
                         url="https://himalayas.app/x")
             again = Job(source="arbeitnow", title="Remote Hands-on Engineering Manager (DevOps, GCP, Kubernetes)",
-                        company="MiaPlaza Inc.", url="https://www.arbeitnow.com/y")
-            other = Job(source="arbeitnow", title="Engineering Manager Data", company="Miaplaza", url="https://z")
+                        company="LearnBox Inc.", url="https://www.arbeitnow.com/y")
+            other = Job(source="arbeitnow", title="Engineering Manager Data", company="Learnbox", url="https://z")
             store.mark_seen([first])
             self.assertEqual(store.filter_new([again, other]), [other])
             # and within one run

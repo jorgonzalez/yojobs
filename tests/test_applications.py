@@ -129,7 +129,7 @@ STAGED = {"applications": [
     {"company": "Umbrella Technologies", "title": "Lead Tech SRE", "applied": "2026-11-02", "status": "rejected",
      "updated": "2026-11-20", "stages": ["2026-11-20 rejection", "2026-11-02 application received",
                                          {"date": date(2026, 11, 10), "stage": "interview invite"}]},
-    {"company": "Hooli", "title": "DevOps Team Lead", "applied": "2026-11-03", "status": "rejected",
+    {"company": "Hooli", "title": "DevOps Chapter Lead", "applied": "2026-11-03", "status": "rejected",
      "stages": ["2026-11-03 rejection"]},
     {"company": "Globex", "title": "SRE Team Lead", "applied": "2026-12-02", "status": "applied"},
     {"company": "Acme", "title": "Platform Lead", "applied": "2026-12-08", "status": "interview",
