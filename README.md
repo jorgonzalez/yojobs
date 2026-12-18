@@ -333,7 +333,7 @@ Since 2 Nov: 4 applications — 1 applied, 1 interview, 2 rejected (1 to follow 
 Reached an interview or more: 2 of 4 (50%)
 
 applied  company              role              status     last stage
-2 Nov    Kestra Technologies  Lead Tech SRE     rejected   rejection (20 Nov)
+2 Nov    Acme GmbH            Platform Lead     rejected   rejection (20 Nov)
 ```
 
 The terminal table shortens long names and shows only the last stage. `--html` also writes

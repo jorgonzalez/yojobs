@@ -1,8 +1,8 @@
 """The real employer of an aggregator's job, from the link to the company's own job board.
 
-Aggregators sometimes file a job under the wrong company: StartupMap listed ClickHouse's
-"Engineering Manager - ClickPipes Platform" (jobs.ashbyhq.com/clickhouse/...) under Langfuse, so the
-email and its Kununu / Glassdoor links named Langfuse. When the link is an Ashby, Greenhouse or Lever
+Aggregators sometimes file a job under the wrong company: StartupMap listed a ClickHouse job
+(jobs.ashbyhq.com/clickhouse/...) under Langfuse, so the email and its Kununu / Glassdoor links
+named Langfuse. When the link is an Ashby, Greenhouse or Lever
 board and the board's name has nothing in common with the given company, the board wins.
 Personio and Recruitee are left out: their addresses often carry a legal entity's name
 (super-urlaub-gmbh.jobs.personio.de is GetAway Group), which would make the name worse.

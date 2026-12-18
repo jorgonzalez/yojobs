@@ -12,30 +12,30 @@ from yojobs.models import Job
 from yojobs.store import Store
 
 APPS = ap.entries({"applications": [
-    {"company": "KNIME", "title": "Team Lead - Site Reliability Engineering (m/f/d)", "applied": "2026-11-17",
+    {"company": "Vandelay", "title": "Team Lead - Site Reliability Engineering (m/f/d)", "applied": "2026-11-17",
      "status": "interview", "stages": ["2026-11-17 application received", "2026-11-19 interview round 1"]},
-    {"company": "vivenu", "title": "Platform Team Lead", "applied": "2026-11-26", "status": "applied"},
-    {"company": "FINN", "title": "Engineering Manager <Cloud & Security>", "applied": "2026-11-06",
+    {"company": "Initrode", "title": "Platform Team Lead", "applied": "2026-11-26", "status": "applied"},
+    {"company": "Pied Piper", "title": "Engineering Manager <Cloud & Security>", "applied": "2026-11-06",
      "status": "rejected", "notes": "out after the assessment"},
-    {"company": "ICEYE", "title": "EM Platform", "applied": "2026-12-08", "found_by": "outside"},
-    {"company": "Mozilla", "title": "", "url": "https://jobs.example/mozilla/1", "applied": "2026-12-02"},
+    {"company": "Soylent", "title": "EM Platform", "applied": "2026-12-08", "found_by": "outside"},
+    {"company": "Wonka", "title": "", "url": "https://jobs.example/wonka/1", "applied": "2026-12-02"},
 ]})
 SEEN = [
-    ("https://li/1", "KNIME", "Team Lead - Site Reliability Engineering (m/f/d) in Berlin or Konstanz",
+    ("https://li/1", "Vandelay", "Team Lead - Site Reliability Engineering (m/f/d) in Berlin or Konstanz",
      "2026-11-17T08:00:00+00:00", "linkedin"),
-    ("https://h/2", "vivenu", "Integration Team Lead", "2026-11-16T08:00:00+00:00", "himalayas"),
-    ("https://c/3", "Iceye", "EM Platform", "2026-12-08T08:00:00+00:00", "companies"),
-    ("https://jobs.example/mozilla/1", "Mozilla", "SWE Manager", "2026-12-05T08:00:00+00:00", "companies"),
+    ("https://h/2", "Initrode", "Integration Team Lead", "2026-11-16T08:00:00+00:00", "himalayas"),
+    ("https://c/3", "Soylent", "EM Platform", "2026-12-08T08:00:00+00:00", "companies"),
+    ("https://jobs.example/wonka/1", "Wonka", "SWE Manager", "2026-12-05T08:00:00+00:00", "companies"),
 ]
 
 
 class FoundBy(unittest.TestCase):
     def test_guess(self):
         by = {a["company"]: page.found_by(a, SEEN)[0] for a in APPS}
-        self.assertEqual(by["KNIME"], "yojobs")          # similar title, same day
-        self.assertEqual(by["vivenu"], "outside")        # another role at the same company
-        self.assertEqual(by["ICEYE"], "outside")         # found_by in the file wins
-        self.assertEqual(by["Mozilla"], "outside")       # same link, but emailed after you applied
+        self.assertEqual(by["Vandelay"], "yojobs")          # similar title, same day
+        self.assertEqual(by["Initrode"], "outside")        # another role at the same company
+        self.assertEqual(by["Soylent"], "outside")         # found_by in the file wins
+        self.assertEqual(by["Wonka"], "outside")       # same link, but emailed after you applied
         self.assertEqual(page.found_by(APPS[2], SEEN), ("outside", "before yojobs' first record (16 Nov)"))
         self.assertEqual(page.found_by(APPS[0], SEEN)[1], "emailed 17 Nov (linkedin)")
 
@@ -51,13 +51,13 @@ class Records(unittest.TestCase):
             store.db.executemany(
                 "INSERT INTO near_misses (url, key, title, company, source, reason, found_at, digested_at) "
                 "VALUES (?, '', ?, ?, ?, 'no Kubernetes in the ad', ?, ?)",
-                [("https://rr/1", "Senior Engineering Manager, Infrastructure", "Distribusion Technologies",
+                [("https://rr/1", "Senior Engineering Manager, Infrastructure", "Acme Mobility GmbH",
                   "remoterocketship", "2026-11-23T07:00:00+00:00", "2026-11-23T08:00:00+00:00"),
                  ("https://rr/2", "Not listed yet", "Other", "linkedin", "2026-12-01T07:00:00+00:00", None)])
             rows = page.records(store.db)
             store.db.close()
         self.assertEqual(len(rows), 1)
-        app = ap.entries({"applications": [{"company": "Distribusion Technologies", "applied": "2026-12-07",
+        app = ap.entries({"applications": [{"company": "Acme Mobility GmbH", "applied": "2026-12-07",
                                             "title": "(Senior) Engineering Manager, Infrastructure"}]})[0]
         self.assertEqual(page.found_by(app, rows), ("yojobs", "emailed 23 Nov (weekly near miss, remoterocketship)"))
 
@@ -69,9 +69,9 @@ class Page(unittest.TestCase):
         self.assertIn("1 found through yojobs, 4 outside it", out)
         self.assertIn("&lt;Cloud &amp; Security&gt;", out)            # escaped
         self.assertIn("<li>2026-11-19 interview round 1</li>", out)    # every stage
-        self.assertIn("19 days, no answer", out)                      # vivenu
+        self.assertIn("19 days, no answer", out)                      # Initrode
         self.assertIn("(role unknown)", out)
-        self.assertLess(out.index("FINN"), out.index("KNIME"))         # oldest first
+        self.assertLess(out.index("Pied Piper"), out.index("Vandelay"))         # oldest first
 
     def test_sort_keys(self):
         out = page.page(APPS, SEEN, today=date(2026, 12, 15))
