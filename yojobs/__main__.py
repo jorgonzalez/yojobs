@@ -336,6 +336,9 @@ def run(args, cfg: dict, store: Store, days: float):
         selected[name] = scfg
 
     results, stats, source_runs, near = [], [], [], []
+    apps = applications.entries(cfg)
+    applied_to = {norm_company(str(a["company"])) for a in apps} - {""}
+    stale = []  # fitting jobs older than the window from companies you applied to (reposts.again)
     # companies you never want to hear from (applied already, not interested...)
     blocked = {_company_key(c) for c in cfg.get("blocked_companies") or [] if str(c).strip()}
     say(f"Checking {len(selected)} sources for jobs from the last {days:.3g} days")
@@ -361,6 +364,10 @@ def run(args, cfg: dict, store: Store, days: float):
         # a source may have asked for more than the run's window (LinkedIn: per-search lookback)
         start = min(since, scfg.get("_window_start") or since)
         recent = [j for j in jobs if j.published is None or j.published >= start]
+        if applied_to and not args.all:
+            stale.extend(j for j in jobs if j.published is not None and j.published < start
+                         and norm_company(j.company) in applied_to
+                         and _company_key(j.company) not in blocked and any(jobfilter.apply(j, p) for p in profiles))
         for j in recent:  # an aggregator's wrong company name: the job's own board knows better
             employer.fix_company(j)
         if blocked:
@@ -403,7 +410,6 @@ def run(args, cfg: dict, store: Store, days: float):
         if strong:
             say(f"{len(strong)} near misses with a high CV match added to the matches")
             near = [(j, r) for j, r in near if all(j is not s for s, _ in strong)]
-    apps = applications.entries(cfg)
     for j in results:  # company_lists with action: warn
         label = company_lists.flag(cfg, j.company)
         if label:
@@ -418,6 +424,11 @@ def run(args, cfg: dict, store: Store, days: float):
     new, outcomes = store.sort_matches(results)
     # reposts / changed ads of jobs you've seen, and jobs you applied to: still emailed, in their own section
     again = reposts.mark(new, store, apps)
+    # emailed ads that changed a lot, and jobs you were rejected from that are still advertised: once
+    fresh_urls = {j.url for j in new}
+    back, reminders = reposts.again(outcomes, [j for j in stale if j.url not in fresh_urls], store, apps)
+    new += back
+    again += len(back)
     if again:
         note(f"{again} of them seen before (repost, changed ad or applied)")
     # optional CV match (config/matching.yaml): score the new jobs, best first; never hides any
@@ -448,6 +459,7 @@ def run(args, cfg: dict, store: Store, days: float):
                 note(f"Email failed: {type(exc).__name__}: {exc}")
                 return 1, False  # jobs not marked as seen: they go out next time
             store.mark_seen(new)
+            store.remind(reminders)
         history.mark_alerted(list(broken), recovered)
         print(f"{datetime.now():%Y-%m-%d %H:%M} emailed {len(new)} new of {len(results)} matches")
         for line in stats_lines(stats):

@@ -132,6 +132,7 @@ def job_key(job: Job) -> str:
 COPY_SHARE = 0.5      # share of the shorter text's 8-word runs found in the other text
 _SHINGLE = 8
 AD_CHARS = 6000       # ad text kept per emailed job, to compare later ads with
+CHANGED_SHARE = 0.7   # an emailed ad (same link) with less of its text left than this has changed
 
 
 def _words(text: str) -> List[str]:
@@ -145,13 +146,19 @@ def _mentions(text: str, company: str) -> int:
     return len(re.findall(rf"(?<![a-z0-9äöüß]){re.escape(company)}(?![a-z0-9äöüß])", " ".join(_words(text))))
 
 
-def same_text(a: str, b: str) -> bool:
+def text_share(a: str, b: str) -> Optional[float]:
+    """Share of the shorter text's 8-word runs found in the other text; None if either has < 40 words."""
     wa, wb = _words(a), _words(b)
     if min(len(wa), len(wb)) < 40:
-        return False
+        return None
     sa = {tuple(wa[i:i + _SHINGLE]) for i in range(len(wa) - _SHINGLE + 1)}
     sb = {tuple(wb[i:i + _SHINGLE]) for i in range(len(wb) - _SHINGLE + 1)}
-    return len(sa & sb) / min(len(sa), len(sb)) >= COPY_SHARE
+    return len(sa & sb) / min(len(sa), len(sb))
+
+
+def same_text(a: str, b: str) -> bool:
+    share = text_share(a, b)
+    return share is not None and share >= COPY_SHARE
 
 
 def copy_of(job: Job, company: str, title: str, ad: str) -> bool:
@@ -195,6 +202,9 @@ class Store:
         if "ad" not in columns:
             self.db.execute("ALTER TABLE seen ADD COLUMN ad TEXT")
             self.db.commit()
+        # jobs of your applications already re-sent once ("still advertised after your rejection")
+        self.db.execute("CREATE TABLE IF NOT EXISTS reminders (key TEXT PRIMARY KEY, at TEXT NOT NULL)")
+        self.db.commit()
         self._rekey()
 
     def _rekey(self) -> None:
@@ -266,6 +276,29 @@ class Store:
             if same_text(job.description, text or ""):
                 return t or "", u or "", kind, (first or "")[:10]
         return None
+
+    def changed_ad(self, job: Job) -> Optional[Tuple[str, str]]:
+        """(title, first_seen) of the emailed job at this link when its ad text has changed a lot since
+        (less than CHANGED_SHARE of it left). An emailed job saved without ad text gets this one, quietly."""
+        text = (job.description or "")[:AD_CHARS]
+        row = self.db.execute("SELECT title, first_seen, ad FROM seen WHERE url = ?", (job.url,)).fetchone()
+        if row is None or not text.strip():
+            return None
+        title, first, ad = row
+        if not (ad or "").strip():
+            self.db.execute("UPDATE seen SET ad = ? WHERE url = ?", (text, job.url))
+            self.db.commit()
+            return None
+        share = text_share(text, ad)
+        return (title or "", first or "") if share is not None and share < CHANGED_SHARE else None
+
+    def reminded(self, key: str) -> bool:
+        return self.db.execute("SELECT 1 FROM reminders WHERE key = ?", (key,)).fetchone() is not None
+
+    def remind(self, keys: List[str]) -> None:
+        now = datetime.now(timezone.utc).isoformat(timespec="seconds")
+        self.db.executemany("INSERT OR REPLACE INTO reminders (key, at) VALUES (?, ?)", [(k, now) for k in keys])
+        self.db.commit()
 
     def is_seen(self, job: Job) -> bool:
         return self.sent_before(job) is not None

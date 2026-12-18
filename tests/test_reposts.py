@@ -1,4 +1,5 @@
 import sqlite3
+from datetime import date
 import tempfile
 import unittest
 from pathlib import Path
@@ -130,3 +131,57 @@ class Email(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+def application(status="rejected", updated="2026-03-02", title="Engineering Manager, Infrastructure"):
+    return {"company": "Acme Mobility", "title": title, "url": "", "applied": "2026-02-20", "status": status,
+            "updated": updated, "stages": [], "notes": ""}
+
+
+class ChangedAd(Base):
+    URL = "https://boards.example/acme/1"
+
+    def sent(self, text, title="Engineering Manager, Infrastructure"):
+        j = job(title, self.URL, text, source="companies")
+        return [(j, "sent", (j.title, "companies", "2026-02-04T08:00:00+00:00"))]
+
+    def test_saved_without_text_gets_it_quietly(self):
+        self.store.mark_seen([job("Engineering Manager, Infrastructure", self.URL, "", source="companies")])
+        out, keys = reposts.again(self.sent(ABOUT), [], self.store, [])
+        self.assertEqual((out, keys), ([], []))
+        self.assertEqual(self.store.db.execute("SELECT ad FROM seen").fetchone()[0], ABOUT)
+
+    def test_small_edit_is_not_a_change(self):
+        self.store.mark_seen([job("Engineering Manager, Infrastructure", self.URL, ABOUT, source="companies")])
+        out, _ = reposts.again(self.sent(ABOUT.replace("many countries", "40 countries")), [], self.store, [])
+        self.assertEqual(out, [])
+
+    def test_rewritten_ad_comes_back_once(self):
+        self.store.mark_seen([job("Engineering Manager, Infrastructure", self.URL, ABOUT, source="companies")])
+        outcomes = self.sent(ABOUT[:300] + OTHER * 3, title="Engineering Manager, Platform")
+        out, keys = reposts.again(outcomes, [], self.store, [])
+        self.assertEqual(len(out), 1)
+        self.assertTrue(out[0].seen_before.startswith("ad changed since it was emailed"))
+        self.assertIn('(was "Engineering Manager, Infrastructure")', out[0].seen_before)
+        self.store.mark_seen(out)                                 # emailed: the new text is the reference now
+        self.assertEqual(reposts.again(outcomes, [], self.store, [])[0], [])
+
+
+class StillAdvertised(Base):
+    def stale(self):
+        return [job("Engineering Manager - Infrastructure (Remote)", "https://boards.example/acme/2", ABOUT,
+                    source="companies")]
+
+    def test_rejected_and_still_listed_comes_back_once(self):
+        apps = [application()]
+        out, keys = reposts.again([], self.stale(), self.store, apps, today=date(2026, 4, 1))
+        self.assertEqual(len(out), 1)
+        self.assertEqual(out[0].seen_before, "still advertised 30 days after your rejection (2 Mar)")
+        self.assertIn("⚠ you applied 20 Feb (rejected)", out[0].notes)
+        self.store.remind(keys)
+        self.assertEqual(reposts.again([], self.stale(), self.store, apps, today=date(2026, 4, 2))[0], [])
+
+    def test_recent_rejection_or_open_application_not_reminded(self):
+        for app in (application(updated="2026-03-25"), application(status="interview")):
+            out, _ = reposts.again([], self.stale(), self.store, [app], today=date(2026, 4, 1))
+            self.assertEqual(out, [], app)
