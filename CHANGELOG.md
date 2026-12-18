@@ -4,6 +4,14 @@ One version per merged pull request, tagged `vX.Y.Z` on its merge commit.
 `[feat]` raises the minor version (0.5.0 → 0.6.0); `[fix]`, `[docs]`, `[chore]` and
 other types raise the patch version (0.5.0 → 0.5.1).
 
+## v0.43.1 — #81 [fix][sources] Real employer name from the job's own board link
+- An aggregator job whose link is an Ashby, Greenhouse or Lever board gets the board's name when
+  the company it was listed under has nothing in common with it; the email notes "listed as
+  <old name> on <source>", and the Kununu / Glassdoor links search the real employer.
+- Case: StartupMap filed ClickHouse's "Engineering Manager - ClickPipes Platform"
+  (jobs.ashbyhq.com/clickhouse/...) under Langfuse.
+- Personio / Recruitee links are left alone (their addresses often carry a legal entity's name).
+
 ## v0.43.0 — #80 [feat][linkedin] Ad text from freehire when LinkedIn refuses; retry
 - When LinkedIn refuses a job page (429), the ad text comes from freehire's copy of the same
   posting (`/jobs/find?url=` + `/jobs/<slug>`, no LinkedIn request; up to 10 per run,
