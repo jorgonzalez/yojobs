@@ -345,7 +345,18 @@ Click a column header to sort by it (again to reverse). Set `found_by: yojobs` o
 `found_by: outside` on an application to override the "found by" guess.
 
 A new match you already applied to gets "⚠ you applied 2 Dec (rejected)" in the email (same
-link, or same company with the same or a similar title). The weekly email lists the open
+link, or same company with the same or a similar title; applied twice: the latest).
+
+**Jobs you've seen before.** A company sometimes reposts or edits an ad under a new title
+(e.g. "(Senior) Engineering Manager, Infrastructure" becomes "Engineering Manager,
+Infrastructure & Operations"). yojobs compares the ad text with the earlier ads of the same company
+(emailed jobs and near misses, any age): mostly the same text under another title is the same job.
+Such jobs, and jobs you applied to, are still emailed, so you see the change, but in their own
+section at the end, "Jobs you've seen before (reposted, changed or applied)", each with what it was
+(`was "…" · near miss 23 Nov`) and where your application stands. The subject says
+"2 new jobs + 1 seen before". This works without `applications.yaml` too (reposts only).
+
+The weekly email lists the open
 applications under the same counts, with "follow up?" after 10 days without a status change.
 
 ## CV match (optional)

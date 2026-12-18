@@ -27,6 +27,9 @@ class Job:
     work_hint: str = ""  # shown next to the location, e.g. "hybrid · 2 office days/week"
     match: Optional[dict] = None  # optional CV match: {score, strengths, gaps, summary}
     found_by: str = ""  # which search found it, e.g. "SRE Manager · Berlin" (search-based sources)
+    # a job you've seen before under another title (same company, mostly the same ad text), or one
+    # you applied to: e.g. 'was "(Senior) EM, Infrastructure" · near miss 6 Dec'. Emailed in its own section.
+    seen_before: str = ""
 
 
     # Filled in by the filter step
