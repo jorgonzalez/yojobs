@@ -4,7 +4,7 @@ without it, emails show nothing about applications and `--applications` says tra
 
 
     applications:
-      - company: 1GLOBAL
+      - company: Globex
         title: Site Reliability Engineering (SRE) Team Lead
         url: https://...
         applied: 2026-12-02
