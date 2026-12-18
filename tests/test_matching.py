@@ -206,11 +206,11 @@ class CvFiles(Base):
 
 class NearMissOutcome(unittest.TestCase):
     def test_lines(self):
-        j = job("Lead .Net Engineer – Autobahn Platform")
-        j.company = "Deutsche Bank"
+        j = job("Lead .Net Engineer – Trading Platform")
+        j.company = "Acme Bank"
         j.match = {"score": 4}
         self.assertEqual(matching.near_miss_outcome(j, "no Kubernetes in the ad", 75),
-                         "  near miss Deutsche Bank — Lead .Net Engineer – Autobahn Platform (no Kubernetes in the ad):"
+                         "  near miss Acme Bank — Lead .Net Engineer – Trading Platform (no Kubernetes in the ad):"
                          " CV match 4% < 75% → not emailed, kept for the weekly summary")
         j.match = {"score": 80}
         self.assertIn("CV match 80% ≥ 75% → emailed with the matches", matching.near_miss_outcome(j, "x", 75))

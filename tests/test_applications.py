@@ -13,10 +13,10 @@ from yojobs.models import Job
 from yojobs.store import Store
 
 CFG = {"applications": [
-    {"company": "1GLOBAL", "title": "Site Reliability Engineering (SRE) Team Lead",
-     "url": "https://1global.example/jobs/sre-lead", "applied": date(2026, 12, 2), "status": "applied",
+    {"company": "Globex", "title": "Site Reliability Engineering (SRE) Team Lead",
+     "url": "https://globex.example/jobs/sre-lead", "applied": date(2026, 12, 2), "status": "applied",
      "updated": date(2026, 12, 2)},
-    {"company": "JustMarkets", "title": "Group engineering manager of SRE & Observability",
+    {"company": "Initech", "title": "Group engineering manager of SRE & Observability",
      "applied": "2026-11-20", "status": "rejected", "updated": "2026-12-03"},
     {"company": "Acme GmbH", "title": "Platform Team Lead", "applied": "2026-12-08", "status": "Interview"},
 ]}
@@ -36,9 +36,9 @@ class Entries(unittest.TestCase):
 
     def test_find_by_link_or_company_and_title(self):
         apps = ap.entries(CFG)
-        self.assertIs(ap.find(apps, job("Anything", "Someone", "https://1global.example/jobs/sre-lead")), apps[0])
-        self.assertIs(ap.find(apps, job("SRE Team Lead (m/f/d)", "1GLOBAL GmbH")), None)  # too different
-        self.assertIs(ap.find(apps, job("Site Reliability Engineering (SRE) Team Lead", "1Global")), apps[0])
+        self.assertIs(ap.find(apps, job("Anything", "Someone", "https://globex.example/jobs/sre-lead")), apps[0])
+        self.assertIs(ap.find(apps, job("SRE Team Lead (m/f/d)", "Globex GmbH")), None)  # too different
+        self.assertIs(ap.find(apps, job("Site Reliability Engineering (SRE) Team Lead", "GLOBEX")), apps[0])
         self.assertIs(ap.find(apps, job("Platform Team Lead - Remote", "Acme")), apps[2])
         self.assertIsNone(ap.find(apps, job("Data Team Lead", "Acme")))
 
@@ -49,7 +49,7 @@ class Entries(unittest.TestCase):
 
     def test_overview_and_follow_up(self):
         o = ap.overview(ap.entries(CFG), today=date(2026, 12, 14))
-        self.assertEqual([a["company"] for a in o["open"]], ["1GLOBAL", "Acme GmbH"])
+        self.assertEqual([a["company"] for a in o["open"]], ["Globex", "Acme GmbH"])
         self.assertEqual((o["open"][0]["days_quiet"], o["open"][0]["follow_up"]), (12, True))
         self.assertEqual((o["open"][1]["days_quiet"], o["open"][1]["follow_up"]), (6, False))
         self.assertEqual(o["closed"], {"rejected": 1})
@@ -115,9 +115,9 @@ class Weekly(unittest.TestCase):
             store.db.close()
         self.assertIn("1 to follow up", subject)
         self.assertIn("Open applications (2) (also 1 rejected):", text)
-        self.assertIn("1GLOBAL — Site Reliability Engineering (SRE) Team Lead: applied since 2 Dec, "
+        self.assertIn("Globex — Site Reliability Engineering (SRE) Team Lead: applied since 2 Dec, "
                       "12 days without news — follow up?", text)
-        self.assertIn('<a href="https://1global.example/jobs/sre-lead">', body)
+        self.assertIn('<a href="https://globex.example/jobs/sre-lead">', body)
         self.assertNotIn("Open applications", without)
 
 
@@ -126,12 +126,12 @@ if __name__ == "__main__":
 
 
 STAGED = {"applications": [
-    {"company": "Kestra Technologies", "title": "Lead Tech SRE", "applied": "2026-11-02", "status": "rejected",
+    {"company": "Umbrella Technologies", "title": "Lead Tech SRE", "applied": "2026-11-02", "status": "rejected",
      "updated": "2026-11-20", "stages": ["2026-11-20 rejection", "2026-11-02 application received",
                                          {"date": date(2026, 11, 10), "stage": "interview invite"}]},
-    {"company": "Deel", "title": "DevOps Team Lead", "applied": "2026-11-03", "status": "rejected",
+    {"company": "Hooli", "title": "DevOps Team Lead", "applied": "2026-11-03", "status": "rejected",
      "stages": ["2026-11-03 rejection"]},
-    {"company": "1GLOBAL", "title": "SRE Team Lead", "applied": "2026-12-02", "status": "applied"},
+    {"company": "Globex", "title": "SRE Team Lead", "applied": "2026-12-02", "status": "applied"},
     {"company": "Acme", "title": "Platform Lead", "applied": "2026-12-08", "status": "interview",
      "updated": "2026-12-10", "stages": ["2026-12-10 recruiter call"]},
 ]}
@@ -157,7 +157,7 @@ class Stages(unittest.TestCase):
         self.assertEqual(ap.interview_line(s), "Reached an interview or more: 2 of 4 (50%)")
         lines = ap.report(apps, today=date(2026, 12, 14))
         self.assertTrue(lines[3].startswith("applied"))
-        self.assertIn("Kestra Technologies", lines[4])
+        self.assertIn("Umbrella Technologies", lines[4])
         self.assertIn("rejection (20 Nov)", lines[4])
         self.assertEqual(ap.report([]), ["No applications recorded yet"])
 

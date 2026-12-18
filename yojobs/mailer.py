@@ -54,7 +54,7 @@ def match_line(m: dict) -> str:
     return " · ".join(parts)
 
 
-# legal forms add nothing to a review search and can hide the company ("Ada Health GmbH" -> "Ada Health")
+# legal forms add nothing to a review search and can hide the company ("Globex Health GmbH" -> "Globex Health")
 _LEGAL_FORM = re.compile(
     r"[\s,]+(gmbh|ag|se|kg|kgaa|ug|mbh|co\.?|& co\.? kg|ltd\.?|limited|inc\.?|llc|plc|bv|b\.v\.|sa|s\.a\.|"
     r"sas|sarl|srl|s\.r\.l\.|oy|ab|as|a/s|aps|nv|n\.v\.|corp\.?|corporation|gbr|e\.v\.)\.?$", re.I)

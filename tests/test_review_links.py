@@ -12,13 +12,13 @@ def job(company):
 
 class ReviewName(unittest.TestCase):
     def test_legal_forms_are_dropped(self):
-        for raw, want in [("Ada Health GmbH", "Ada Health"),
-                          ("Distribusion Technologies GmbH", "Distribusion Technologies"),
+        for raw, want in [("Globex Health GmbH", "Globex Health"),
+                          ("Initech Technologies GmbH", "Initech Technologies"),
                           ("Foo GmbH & Co. KG", "Foo"),
-                          ("Mistral AI SAS", "Mistral AI"),
+                          ("Hooli AI SAS", "Hooli AI"),
                           ("Acme, Inc.", "Acme"),
-                          ("paymenttools", "paymenttools"),
-                          ("  1GLOBAL  ", "1GLOBAL")]:
+                          ("soylentworks", "soylentworks"),
+                          ("  GLOBEX  ", "GLOBEX")]:
             self.assertEqual(mailer.review_name(raw), want, raw)
 
     def test_a_legal_form_alone_is_kept(self):
@@ -27,9 +27,9 @@ class ReviewName(unittest.TestCase):
 
 class ReviewLinks(unittest.TestCase):
     def test_search_urls(self):
-        links = dict(mailer.review_links("Ada Health GmbH"))
-        self.assertEqual(links["Kununu"], "https://www.kununu.com/de/search?q=Ada+Health")
-        self.assertEqual(links["Glassdoor"], "https://www.glassdoor.de/Search/results.htm?keyword=Ada+Health")
+        links = dict(mailer.review_links("Globex Health GmbH"))
+        self.assertEqual(links["Kununu"], "https://www.kununu.com/de/search?q=Globex+Health")
+        self.assertEqual(links["Glassdoor"], "https://www.glassdoor.de/Search/results.htm?keyword=Globex+Health")
 
     def test_no_company_no_links(self):
         self.assertEqual(mailer.review_links(""), [])

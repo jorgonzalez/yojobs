@@ -4,6 +4,10 @@ One version per merged pull request, tagged `vX.Y.Z` on its merge commit.
 `[feat]` raises the minor version (0.5.0 → 0.6.0); `[fix]`, `[docs]`, `[chore]` and
 other types raise the patch version (0.5.0 → 0.5.1).
 
+## v0.44.1 — #83 [chore][docs] Made-up examples in tests, README and changelog
+- Examples in tests, the README and older changelog entries use made-up companies (Acme, Globex,
+  Initech…) instead of real application records and scores. No behaviour change.
+
 ## v0.44.0 — #82 [feat][email] Section for jobs you've seen before (reposts, changes)
 - A new match whose ad text mostly matches an earlier ad of the same company under another title
   (emailed or near miss, any age; same 8-word-run test as copied ads) is a repost or a changed
@@ -20,8 +24,7 @@ other types raise the patch version (0.5.0 → 0.5.1).
 - An aggregator job whose link is an Ashby, Greenhouse or Lever board gets the board's name when
   the company it was listed under has nothing in common with it; the email notes "listed as
   <old name> on <source>", and the Kununu / Glassdoor links search the real employer.
-- Case: StartupMap filed ClickHouse's "Engineering Manager - ClickPipes Platform"
-  (jobs.ashbyhq.com/clickhouse/...) under Langfuse.
+- Case: StartupMap filed a job from `jobs.ashbyhq.com/clickhouse/...` under another company.
 - Personio / Recruitee links are left alone (their addresses often carry a legal entity's name).
 
 ## v0.43.0 — #80 [feat][linkedin] Ad text from freehire when LinkedIn refuses; retry
@@ -30,8 +33,8 @@ other types raise the patch version (0.5.0 → 0.5.1).
   `freehire_fallback: false` to turn off). The job then gets the normal rules.
 - A near miss kept only for "ad text not available" is opened again when a later run finds
   it (14 days); with its text it becomes a match, or a near miss with its real reason.
-- Case: Digis "Lead DevOps Engineer" (Berlin, Kubernetes in the ad) sat as a near miss
-  after LinkedIn's 429 on 6 Dec and was never reopened.
+- Case: a "Lead DevOps Engineer" ad (Kubernetes in the ad) sat as a near miss after
+  LinkedIn's 429 and was never reopened.
 
 ## v0.42.0 — #79 [feat][applications] HTML page of your applications
 - `--applications --html` writes `config/applications.html` and opens it (click a header to sort): every application,
@@ -87,8 +90,8 @@ other types raise the patch version (0.5.0 → 0.5.1).
 - Titles hide the level ("Lead Platform Engineer" is an IC role at Scout24; "Tech Operations Lead"
   leads team leads at Riverty). New `rolelevel.py` reads explicit wording in the ad and adds
   `⚠ IC role (no reports)` or `⚠ manages managers` to the job in the email.
-- Tested on the ads reviewed in Dec 2026: Scout24 → IC; Riverty, JustMarkets, Mistral, Synthesia →
-  manages managers; ICEYE, Ashby, 1GLOBAL and 14 others → no note. Idea from career-ops' archetypes.
+- Tested on about 20 real ads: one IC role, five manager-of-managers roles and the rest with
+  no note, as expected. Idea from career-ops' archetypes.
 
 ## v0.35.3 — #72 [fix][filter] Catch "remote-first within" and "entitled to work in" limits
 - Carbon60's "Reliability Architect/Pod Lead" (stapply bamboohr, location just "Remote") was emailed,
@@ -100,7 +103,7 @@ other types raise the patch version (0.5.0 → 0.5.1).
 ## v0.35.2 — #71 [fix][log] Say what happened to each CV-scored near miss
 - The log showed "CV match 1/2: …: 4%" for near misses without saying they were near misses
   or why they weren't emailed. Now a header line ("CV match of 2 new near misses (emailed only
-  from 75%)") and one outcome line per job, e.g. "near miss Deutsche Bank — Lead .Net Engineer
+  from 75%)") and one outcome line per job, e.g. "near miss Acme Bank — Lead .Net Engineer
   (no Kubernetes in the ad): CV match 4% < 75% → not emailed, kept for the weekly summary".
 
 ## v0.35.1 — #70 [fix][filter] Accept a city named in the ad's Location: line
@@ -123,8 +126,8 @@ other types raise the patch version (0.5.0 → 0.5.1).
 - New `keep_alive` setting in `matching.yaml`, default `0`: Ollama unloads the model after
   each answer, so every ad is computed whole. About 40 s per job instead of 20; `"5m"` keeps
   the old, faster behaviour.
-- Trial: Finom, Strava, Ashby, 1GLOBAL scored in one process with other ads in between:
-  Finom 8% every time (before: 65% after other ads).
+- Trial: four ads scored in one process with other ads in between: each got the same score
+  every time (before: one ad went from 8% to 65% after other ads).
 
 ## v0.34.0 — #67 [feat][companies] Read Greenhouse boards on its EU servers
 - Boards at `job-boards.eu.greenhouse.io/<id>` (e.g. JustMarkets, Finom) can now be followed:

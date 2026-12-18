@@ -1,5 +1,5 @@
 """LinkedIn jobs whose page LinkedIn refused (429): ad text from freehire, and near misses kept
-only for "ad text not available" are opened again later (the Digis "Lead DevOps Engineer" case)."""
+only for "ad text not available" are opened again later (a LinkedIn 429 case)."""
 import sqlite3
 import unittest
 from datetime import datetime, timedelta, timezone
@@ -9,8 +9,8 @@ from yojobs.history import History, RETRY_DAYS
 from yojobs.models import Job
 from yojobs.sources import freehire, linkedin
 
-LI = "https://www.linkedin.com/jobs/view/4498134915"
-SLUG = "lead-devops-engineer-digis-a-fiverr-company-nyse-fvrr-ehjmnjq5"
+LI = "https://www.linkedin.com/jobs/view/1000000001"
+SLUG = "lead-devops-engineer-acme-abc123"
 AD = "<p>Lead and mentor the DevOps team. Manage Kubernetes environments on GCP.</p>"
 
 
@@ -31,7 +31,7 @@ def fake_get(known=True, fail=False):
 
 
 def job(url=LI, description=""):
-    return Job(source="linkedin", title="Lead DevOps Engineer", company="Digis", url=url,
+    return Job(source="linkedin", title="Lead DevOps Engineer", company="Acme", url=url,
                location="Berlin, Germany", description=description)
 
 

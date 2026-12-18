@@ -37,7 +37,7 @@ class MatchReport(unittest.TestCase):
     def test_arrows_line_up(self):
         outcomes = [
             (job("Infrastructure Lead", "Admgroup", "companies"), "sent", ("Infrastructure Lead", "companies", "2026-11-20T06:00:00+00:00")),
-            (job("Lead Site Reliability Engineer", "Deutsche Bank", "welcometothejungle"), "sent",
+            (job("Lead Site Reliability Engineer", "Acme Bank", "welcometothejungle"), "sent",
              ("Lead Site Reliability Engineer", "welcometothejungle", "2026-11-28T06:00:00+00:00")),
         ]
         lines = match_report(outcomes)[1:3]

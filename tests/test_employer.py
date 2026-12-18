@@ -5,7 +5,7 @@ from yojobs.models import Job
 
 
 def job(company, url, source="startupmap"):
-    return Job(source=source, title="Engineering Manager - ClickPipes Platform", company=company, url=url)
+    return Job(source=source, title="Platform Engineering Manager", company=company, url=url)
 
 
 class BoardSlug(unittest.TestCase):
