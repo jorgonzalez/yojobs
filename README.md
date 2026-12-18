@@ -351,19 +351,21 @@ link, or same company with the same or a similar title; applied twice: the lates
 (e.g. "(Senior) Engineering Manager, Infrastructure" becomes "Engineering Manager,
 Infrastructure & Operations"). yojobs compares the ad text with the earlier ads of the same company
 (emailed jobs and near misses, any age): mostly the same text under another title is the same job.
-Such jobs, and jobs you applied to, are still emailed, so you see the change, but in their own
-section at the end, "Jobs you've seen before (reposted, changed or applied)", each with what it was
-(`was "…" · near miss 23 Nov`) and where your application stands. The subject says
-"2 new jobs + 1 seen before". This works without `applications.yaml` too (reposts only).
+Such jobs are still emailed, so you see the change, but in their own
+section at the end, "Jobs you've seen before (reposted or changed)", each with what it was
+(`was "…" · near miss 23 Nov`) and, if you applied, where your application stands. Applying alone
+doesn't put a job there: a new match you applied to comes as an ordinary match with its "⚠ you applied"
+note. The subject says "2 new jobs + 1 seen before". This works without `applications.yaml` too.
 
 Two more cases come back once, in the same section, although yojobs had already sent them:
 - **Changed ad:** the same link, but less than 70% of the ad text is still the same as when it was
   emailed (`ad changed since it was emailed 4 Feb (was "…")`). Small edits don't count. Jobs emailed
   before ad texts were saved get their text saved quietly on the next run, and are compared from then on.
-- **Still advertised after a rejection:** a fitting job from an application you were rejected from (or
-  withdrew from) is still listed 14 days or more later, even if the ad is older than the run's window
-  (`still advertised 30 days after your rejection (2 Mar)`). Once per application.
+- **Changed title:** the same link, or the same company with a similar title, now under a title that
+  no emailed job of the company had (`title changed since it was emailed 4 Feb (was "Director of …")`).
+  Case, punctuation and "(m/f/d)" don't count.
 
+These checks also cover fitting jobs of companies you applied to whose ads are older than the run's window.
 The weekly email lists the open
 applications under the same counts, with "follow up?" after 10 days without a status change.
 
