@@ -4,6 +4,10 @@ One version per merged pull request, tagged `vX.Y.Z` on its merge commit.
 `[feat]` raises the minor version (0.5.0 → 0.6.0); `[fix]`, `[docs]`, `[chore]` and
 other types raise the patch version (0.5.0 → 0.5.1).
 
+## v0.44.1 — #83 [chore][docs] Made-up examples in tests, README and changelog
+- Examples in tests, the README and older changelog entries use made-up companies (Acme, Globex,
+  Initech…) instead of real application records and scores. No behaviour change.
+
 ## v0.44.0 — #82 [feat][email] Section for jobs you've seen before (reposts, changes)
 - A new match whose ad text mostly matches an earlier ad of the same company under another title
   (emailed or near miss, any age; same 8-word-run test as copied ads) is a repost or a changed
