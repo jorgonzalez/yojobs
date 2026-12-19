@@ -422,15 +422,15 @@ def run(args, cfg: dict, store: Store, days: float):
     results.sort(key=lambda j: (j.score, j.published or since), reverse=True)
 
     new, outcomes = store.sort_matches(results)
-    # reposts / changed ads of jobs you've seen, and jobs you applied to: still emailed, in their own section
+    # reposts / changed ads of jobs you've seen: still emailed, in their own section
     again = reposts.mark(new, store, apps)
-    # emailed ads that changed a lot, and jobs you were rejected from that are still advertised: once
+    # emailed ads whose text or title changed since: once more
     fresh_urls = {j.url for j in new}
-    back, reminders = reposts.again(outcomes, [j for j in stale if j.url not in fresh_urls], store, apps)
+    back = reposts.again(outcomes, [j for j in stale if j.url not in fresh_urls], store, apps)
     new += back
     again += len(back)
     if again:
-        note(f"{again} of them seen before (repost, changed ad or applied)")
+        note(f"{again} of them seen before (repost or changed ad)")
     # optional CV match (config/matching.yaml): score the new jobs, best first; never hides any
     matching.score_jobs(new, cfg, ROOT, store.db)
     new = matching.by_score(new)
@@ -459,7 +459,6 @@ def run(args, cfg: dict, store: Store, days: float):
                 note(f"Email failed: {type(exc).__name__}: {exc}")
                 return 1, False  # jobs not marked as seen: they go out next time
             store.mark_seen(new)
-            store.remind(reminders)
         history.mark_alerted(list(broken), recovered)
         print(f"{datetime.now():%Y-%m-%d %H:%M} emailed {len(new)} new of {len(results)} matches")
         for line in stats_lines(stats):

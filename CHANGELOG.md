@@ -4,6 +4,16 @@ One version per merged pull request, tagged `vX.Y.Z` on its merge commit.
 `[feat]` raises the minor version (0.5.0 → 0.6.0); `[fix]`, `[docs]`, `[chore]` and
 other types raise the patch version (0.5.0 → 0.5.1).
 
+## v0.45.1 — #86 [fix][email] Seen before: only reposts, changed ads or changed titles
+
+- A job you applied to no longer goes to "Jobs you've seen before" just for that: new matches you
+  applied to are ordinary matches with their "⚠ you applied" note, and "still advertised after your
+  rejection" reminders are gone (the `reminders` table is no longer used).
+- New: an emailed job that comes back under another title ("Director of …" now "… Lead") is sent once
+  more, `title changed since it was emailed 4 Feb (was "…")` (`Store.retitled`); case, punctuation and
+  "(m/f/d)" don't count. Your application is found under the earlier title too.
+- Heading: "Jobs you've seen before (reposted or changed)".
+
 ## v0.45.0 — #85 [feat][email] Re-send changed ads and jobs still listed after a rejection
 
 - An emailed job (same link) whose ad text has changed a lot since (less than 70% the same) is emailed

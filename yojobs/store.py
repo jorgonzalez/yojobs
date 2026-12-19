@@ -202,9 +202,6 @@ class Store:
         if "ad" not in columns:
             self.db.execute("ALTER TABLE seen ADD COLUMN ad TEXT")
             self.db.commit()
-        # jobs of your applications already re-sent once ("still advertised after your rejection")
-        self.db.execute("CREATE TABLE IF NOT EXISTS reminders (key TEXT PRIMARY KEY, at TEXT NOT NULL)")
-        self.db.commit()
         self._rekey()
 
     def _rekey(self) -> None:
@@ -292,13 +289,21 @@ class Store:
         share = text_share(text, ad)
         return (title or "", first or "") if share is not None and share < CHANGED_SHARE else None
 
-    def reminded(self, key: str) -> bool:
-        return self.db.execute("SELECT 1 FROM reminders WHERE key = ?", (key,)).fetchone() is not None
-
-    def remind(self, keys: List[str]) -> None:
-        now = datetime.now(timezone.utc).isoformat(timespec="seconds")
-        self.db.executemany("INSERT OR REPLACE INTO reminders (key, at) VALUES (?, ?)", [(k, now) for k in keys])
-        self.db.commit()
+    def retitled(self, job: Job) -> Optional[Tuple[str, str]]:
+        """(title, first_seen) of the emailed job this one repeats under a changed title: the same link, or the
+        same company with a similar title ("Director of Platform Engineering" now "Platform Engineering Lead"),
+        when no emailed job of the company has this title (title_words: case, punctuation, (m/f/d) don't count)."""
+        company = norm_company(job.company)
+        rows = self.db.execute(
+            "SELECT title, url, first_seen FROM seen WHERE url = ? OR (substr(key, 1, ?) = ? AND first_seen >= ?)"
+            " ORDER BY first_seen", (job.url, len(company) + 1, company + "|", self._cutoff()),
+        ).fetchall() if company else self.db.execute(
+            "SELECT title, url, first_seen FROM seen WHERE url = ?", (job.url,)).fetchall()
+        words = title_words(job.title)
+        if not words or any(title_words(t or "") == words for t, _, _ in rows):
+            return None
+        return next(((t or "", f or "") for t, u, f in rows
+                     if t and (u == job.url or similar_titles(job.title, t))), None)
 
     def is_seen(self, job: Job) -> bool:
         return self.sent_before(job) is not None

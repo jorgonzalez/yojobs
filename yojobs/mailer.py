@@ -95,7 +95,7 @@ def _match_html(m: dict) -> str:
             + "</div>")
 
 
-AGAIN_HEADING = "Jobs you've seen before (reposted, changed or applied)"
+AGAIN_HEADING = "Jobs you've seen before (reposted or changed)"
 
 
 def render(jobs: List[Job], stats: Sequence[Tuple[str, str, str]],
@@ -104,7 +104,7 @@ def render(jobs: List[Job], stats: Sequence[Tuple[str, str, str]],
     lines, rows = [], []
     if warnings:
         lines += ["Source warnings:"] + [f"  ! {w}" for w in warnings] + [""]
-    # jobs you've seen before (reposts, changed ads, applied) come last, under their own heading
+    # jobs you've seen before (reposts, changed ads) come last, under their own heading
     fresh = [j for j in jobs if not j.seen_before]
     again = [j for j in jobs if j.seen_before]
     for j in fresh + again:
