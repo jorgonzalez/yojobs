@@ -20,7 +20,10 @@ Edit it by hand, or with `--applied <link>` / `--set-status <link> <status>` / `
 (a summary: how many, per status, how many reached an interview, then one line per application;
 add `--html` for a full page with every stage, see applications_page.py).
 yojobs uses it to mark a new match you already applied to ("⚠ you applied 2 Dec"), and the weekly
-email lists the open ones, with "follow up?" after FOLLOW_UP_DAYS without news.
+email lists the open ones, with "follow up?" after FOLLOW_UP_DAYS without news (a status change or a
+new stage). After `archive_applications_days` (settings.yaml, default ARCHIVE_DAYS; 0 = never) without
+news, an open application (not an offer) is archived: status "no answer", with an "archived" stage that
+says why. Each run does this (`archive()`) and says so; the weekly email lists the week's archived ones.
 Idea from career-ops' tracker and follow-up cadence.
 """
 from __future__ import annotations
@@ -38,6 +41,8 @@ FILE = "applications.yaml"
 STATUSES = ["applied", "interview", "offer", "rejected", "withdrawn", "no answer"]
 OPEN = {"applied", "interview", "offer"}
 FOLLOW_UP_DAYS = 10
+ARCHIVE_DAYS = 45
+ARCHIVED = "archived: no news for"
 HEADER = ("# Your job applications (personal; see yojobs/applications.py for the fields).\n"
           "# status: " + " | ".join(STATUSES) + "\n")
 
@@ -91,6 +96,57 @@ def last_stage(app: dict) -> str:
     return f"{what or app['status']} ({_short(day)})"
 
 
+def last_news(app: dict) -> Optional[date]:
+    """The latest of: applied, the last status change, the last stage."""
+    days = []
+    for d in [app["applied"], app["updated"]] + [st[:10] for st in app["stages"]]:
+        try:
+            days.append(date.fromisoformat(d))
+        except (TypeError, ValueError):
+            pass
+    return max(days) if days else None
+
+
+def archive_days(cfg: dict) -> int:
+    try:
+        return max(0, int(cfg.get("archive_applications_days", ARCHIVE_DAYS)))
+    except (TypeError, ValueError):
+        return ARCHIVE_DAYS
+
+
+def archive(path: Path, days: int, today: Optional[date] = None) -> List[dict]:
+    """Archive the open applications (not offers) with no news for `days` days; returns them (the file
+    is only written when something changed)."""
+    if days <= 0 or not path.exists():
+        return []
+    today = today or date.today()
+    apps, done = read_file(path), []
+    for a in apps:
+        news = last_news(a)
+        if a["status"] in OPEN and a["status"] != "offer" and news and (today - news).days >= days:
+            a["status"], a["updated"] = "no answer", today.isoformat()
+            a["stages"] = list(a["stages"]) + [f"{today.isoformat()} {ARCHIVED} {days} days"]
+            done.append(a)
+    if done:
+        write_file(path, apps)
+    return done
+
+
+def archived_lately(apps: List[dict], today: Optional[date] = None, within: int = 7) -> List[dict]:
+    """Applications archived automatically in the last `within` days (for the weekly email)."""
+    today = today or date.today()
+    out = []
+    for a in apps:
+        last = a["stages"][-1] if a["stages"] else ""
+        try:
+            fresh = (today - date.fromisoformat(last[:10])).days < within
+        except ValueError:
+            fresh = False
+        if a["status"] == "no answer" and ARCHIVED in last and fresh:
+            out.append(a)
+    return out
+
+
 def interviewed(app: dict) -> bool:
     return app["status"] in ("interview", "offer") or any(
         w in st.lower() for st in app["stages"] for w in ("interview", "assessment", "offer"))
@@ -121,21 +177,20 @@ def note_for(app: dict) -> str:
 
 
 def overview(apps: List[dict], today: Optional[date] = None) -> dict:
-    """{"open": [entry + days_quiet + follow_up], "closed": {status: count}} for the weekly email."""
+    """{"open": [entry + days_quiet + follow_up], "closed": {status: count}, "archived": [entry]}
+    for the weekly email."""
     today = today or date.today()
     open_, closed = [], {}
     for a in apps:
         if a["status"] in OPEN:
-            try:
-                quiet = (today - date.fromisoformat(a["updated"])).days
-            except ValueError:
-                quiet = None
+            news = last_news(a)
+            quiet = (today - news).days if news else None
             open_.append(dict(a, days_quiet=quiet,
                               follow_up=quiet is not None and quiet >= FOLLOW_UP_DAYS and a["status"] != "offer"))
         else:
             closed[a["status"]] = closed.get(a["status"], 0) + 1
     open_.sort(key=lambda a: a["applied"])
-    return {"open": open_, "closed": closed}
+    return {"open": open_, "closed": closed, "archived": archived_lately(apps, today)}
 
 
 def summary(apps: List[dict], today: Optional[date] = None) -> dict:

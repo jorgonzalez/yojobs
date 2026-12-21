@@ -130,6 +130,10 @@ def build(history: History, cfg: dict, score=None, searches=None, discoveries=No
         t += [f"  - {a['company']} — {a['title']}: {a['status']} since {_short_day(a['updated'])}"
               + (f", {a['days_quiet']} days without news — follow up?" if a["follow_up"] else "") for a in apps["open"]]
         t.append("")
+    if apps.get("archived"):
+        t += [f"Archived this week ({len(apps['archived'])}), no news for a long time:"]
+        t += [f"  - {a['company']} — {a['title']}: {a['stages'][-1][11:]}" for a in apps["archived"]]
+        t.append("")
     if near:
         t += [f"Near misses ({len(near)}): passed every rule except the required words. Worth a look:"
               + (f" ({len(closed)} more already closed, not listed)" if closed else ""), ""]
@@ -199,6 +203,10 @@ def build(history: History, cfg: dict, score=None, searches=None, discoveries=No
                      + (f' — <b style="color:#b45309">{a["days_quiet"]} days without news, follow up?</b>'
                         if a["follow_up"] else "") + "</li>" for a in apps["open"])
            + "</ul>" if apps["open"] else "")
+        + (f'<h3 style="font-size:15px;margin:18px 0 4px">Archived this week ({len(apps["archived"])})</h3>'
+           '<ul style="font-size:13px;padding-left:18px">'
+           + "".join(f'<li>{_link(a)}: {e(a["stages"][-1][11:])}</li>' for a in apps["archived"])
+           + "</ul>" if apps.get("archived") else "")
         + (f'<h3 style="font-size:15px;margin:18px 0 4px">Near misses ({len(near)})</h3>'
            f'<p style="font-size:12px;color:#666;margin:0 0 8px">Passed every rule except the required words. '
            f'Worth a look: recruiters often leave them out.'

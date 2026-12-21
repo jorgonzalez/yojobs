@@ -14,6 +14,8 @@ import webbrowser
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
+import yaml
+
 from . import filter as jobfilter
 from . import __version__, applications, applications_page, company_lists, employer, enrich, liveness, logs, mailer, matching, reposts, rolelevel, weekly, workmode
 from .history import History, SourceRun
@@ -88,6 +90,8 @@ def main(argv=None) -> int:
         print()
     if args.match:
         return matching.match_one(cfg, ROOT, args.match)
+    if not args.check_schedule or args.scheduled:
+        _archive_applications(cfg, config_path)
     if args.scheduled or args.check_schedule:
         return scheduled(args, cfg, store)
 
@@ -173,6 +177,22 @@ def _near_miss_scorer(cfg: dict, store: Store):
             if j.match:
                 n["match"] = j.match
     return score
+
+
+def _archive_applications(cfg: dict, config_path: Path) -> None:
+    """Archive open applications with no news for `archive_applications_days`, and say so."""
+    if not config_path.is_dir():
+        return
+    days = applications.archive_days(cfg)
+    try:
+        done = applications.archive(applications.file_path(config_path), days)
+    except (OSError, ValueError, yaml.YAMLError) as exc:
+        note(f"Applications: could not archive quiet ones ({type(exc).__name__}: {exc})")
+        return
+    for a in done:
+        note(f"Archived application: {a['company']} — {a['title']} (no news for {days} days; status: no answer)")
+    if done:
+        cfg["applications"] = applications.read_file(applications.file_path(config_path))
 
 
 def applications_cli(args, config_path: Path, store: Store) -> int:

@@ -180,3 +180,59 @@ class Stages(unittest.TestCase):
         self.assertIn("Reached an interview or more: 2 of 4 (50%)", text)
         self.assertIn("<h3", body)
         self.assertIn("Reached an interview or more", body)
+
+
+class Archive(unittest.TestCase):
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.path = Path(self.tmp.name) / "applications.yaml"
+        ap.write_file(self.path, ap.entries({"applications": [
+            {"company": "Globex", "title": "SRE Lead", "applied": "2026-10-01", "status": "applied"},
+            {"company": "Initech", "title": "Platform Lead", "applied": "2026-10-01", "status": "interview",
+             "stages": ["2026-10-01 applied", "2026-12-01 I replied"]},
+            {"company": "Hooli", "title": "Head of Cloud", "applied": "2026-10-01", "status": "offer"},
+            {"company": "Acme GmbH", "title": "DevOps Lead", "applied": "2026-10-01", "status": "rejected"},
+        ]}))
+
+    def tearDown(self):
+        self.tmp.cleanup()
+
+    def test_quiet_open_ones_are_archived_with_a_reason(self):
+        done = ap.archive(self.path, 45, today=date(2026, 12, 21))
+        self.assertEqual([a["company"] for a in done], ["Globex"])  # a new stage is news; offers stay
+        apps = {a["company"]: a for a in ap.read_file(self.path)}
+        self.assertEqual(apps["Globex"]["status"], "no answer")
+        self.assertEqual(apps["Globex"]["stages"][-1], "2026-12-21 archived: no news for 45 days")
+        self.assertEqual((apps["Initech"]["status"], apps["Hooli"]["status"]), ("interview", "offer"))
+        self.assertEqual(ap.archive(self.path, 45, today=date(2026, 12, 21)), [])  # once
+
+    def test_off_and_config(self):
+        self.assertEqual(ap.archive(self.path, 0, today=date(2026, 12, 21)), [])
+        self.assertEqual(ap.archive_days({}), 45)
+        self.assertEqual(ap.archive_days({"archive_applications_days": 0}), 0)
+        self.assertEqual(ap.archive_days({"archive_applications_days": "x"}), 45)
+
+    def test_weekly_lists_the_archived(self):
+        ap.archive(self.path, 45, today=date(2026, 12, 21))
+        o = ap.overview(ap.read_file(self.path), today=date(2026, 12, 23))
+        self.assertEqual([a["company"] for a in o["archived"]], ["Globex"])
+        self.assertEqual(ap.overview(ap.read_file(self.path), today=date(2026, 12, 30))["archived"], [])
+
+    def test_follow_up_counts_a_new_stage_as_news(self):
+        o = ap.overview(ap.read_file(self.path), today=date(2026, 12, 5))
+        initech = next(a for a in o["open"] if a["company"] == "Initech")
+        self.assertEqual((initech["days_quiet"], initech["follow_up"]), (4, False))
+
+
+class WeeklyArchived(unittest.TestCase):
+    def test_listed(self):
+        apps = ap.entries({"applications": [
+            {"company": "Globex", "title": "SRE Lead", "url": "https://globex.example/sre", "applied": "2026-10-01",
+             "status": "no answer", "stages": ["2026-12-20 archived: no news for 45 days"]}]})
+        with tempfile.TemporaryDirectory() as tmp:
+            store = Store(Path(tmp) / "db.sqlite")
+            _, text, body, _ = weekly.build(History(store.db), {}, apps=ap.overview(apps, today=date(2026, 12, 21)))
+            store.db.close()
+        self.assertIn("Archived this week (1)", text)
+        self.assertIn("Globex — SRE Lead: archived: no news for 45 days", text)
+        self.assertIn('<a href="https://globex.example/sre">Globex — SRE Lead</a>: archived: no news for 45 days', body)

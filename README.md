@@ -367,7 +367,17 @@ Two more cases come back once, in the same section, although yojobs had already 
 
 These checks also cover fitting jobs of companies you applied to whose ads are older than the run's window.
 The weekly email lists the open
-applications under the same counts, with "follow up?" after 10 days without a status change.
+applications under the same counts, with "follow up?" after 10 days without news (a status change
+or a new stage).
+
+**Archiving.** An open application (applied or interview, never an offer) with no news for 45 days
+is archived by the next run: its status becomes "no answer" and a stage says why
+(`2027-02-15 archived: no news for 45 days`). The run's log says so, and the next weekly email lists
+it under "Archived this week". Change the number of days, or turn it off with 0, in `config/settings.yaml`:
+
+```yaml
+archive_applications_days: 45
+```
 
 ## CV match (optional)
 
