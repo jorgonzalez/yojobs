@@ -4,7 +4,8 @@ A job counts as already seen if:
   * its URL was emailed before (forever), or
   * a job with the same normalized company + title was emailed within the last
     `key_days` days (catches reposts and the same job on another portal, while
-    letting a genuinely reopened position through after a while).
+    letting a genuinely reopened position through after a while), or one with a
+    similar title from a related company name (`same_company`, `emailed_like`).
 
 Normalization (see job_key):
   company: lowercase, punctuation removed, trailing legal suffixes dropped
@@ -58,6 +59,18 @@ def norm_company(company: str) -> str:
     while len(words) > 1 and words[-1] in _LEGAL:
         words.pop()
     return " ".join(words)
+
+
+def same_company(a: str, b: str) -> bool:
+    """Two normalized company names for the same employer: equal, or the shorter one is the first words
+    of the longer ("acme" and "acme software", "globex" and "globex and partners"). Job sites
+    shorten names differently; callers also require the same or a similar title."""
+    if not a or not b:
+        return False
+    if a == b:
+        return True
+    short, long_ = sorted((a, b), key=len)
+    return len(short.replace(" ", "")) >= 4 and long_.startswith(short + " ")
 
 
 def _is_place(segment: str) -> bool:
@@ -178,6 +191,33 @@ def copy_of(job: Job, company: str, title: str, ad: str) -> bool:
     return same_text(job.description, ad)
 
 
+# --- emailed jobs under another company name -------------------------------------
+
+def _names(company: str, url: str) -> List[str]:
+    """The employer names an emailed job stands for: its company, plus the name of the Ashby /
+    Greenhouse / Lever board its link points to (an aggregator may have filed it under another company)."""
+    from .employer import board_name, board_slug
+    names = [norm_company(company)]
+    slug = board_slug(url)
+    if slug:
+        names.append(norm_company(board_name(slug)))
+    return [n for n in names if n]
+
+
+def emailed_like(db: sqlite3.Connection, company: str, title: str, since: str) -> Optional[Tuple[str, str, str]]:
+    """(title, source, first_seen) of a job emailed since `since` from the same company (`same_company`,
+    or the board its link points to) with the same or a similar title; None if there is none."""
+    company = norm_company(company)
+    if not company or not (title or "").strip():
+        return None
+    for t, src, first, c, u in db.execute(
+            "SELECT title, source, first_seen, company, url FROM seen WHERE first_seen >= ?", (since,)):
+        if any(same_company(company, n) for n in _names(c or "", u or "")) and (
+                norm_title(t or "") == norm_title(title) or similar_titles(title, t or "")):
+            return t, src, first
+    return None
+
+
 # --- store -------------------------------------------------------------------
 
 
@@ -231,15 +271,9 @@ class Store:
         ).fetchone()
         if row is not None:
             return row
-        # the same job under another title on another portal (same company, similar title)
-        company = norm_company(job.company)
-        if not company:
-            return None
-        rows = self.db.execute(
-            "SELECT title, source, first_seen FROM seen WHERE substr(key, 1, ?) = ? AND first_seen >= ?",
-            (len(company) + 1, company + "|", self._cutoff()),
-        ).fetchall()
-        return next((r for r in rows if similar_titles(job.title, r[0] or "")), None)
+        # the same job under another title or company name on another portal
+        # (similar title; "Acme" vs "Acme Software", or the board the emailed link points to)
+        return emailed_like(self.db, job.company, job.title, self._cutoff())
 
     def copied_from(self, job: Job) -> Optional[Tuple[str, str, str, str]]:
         """(company, title, source, first_seen) of an emailed job whose ad this one copies, or None."""

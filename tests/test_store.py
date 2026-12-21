@@ -151,5 +151,31 @@ class SimilarTitles(unittest.TestCase):
             store2 = Store(P(d) / "db2.sqlite")
             self.assertEqual(store2.filter_new([first, again, other]), [first, other])
 
+
+class SameCompany(unittest.TestCase):
+    def test_names(self):
+        from yojobs.store import norm_company, same_company
+        yes = [("Acme", "Acme Software"), ("Globex", "Globex & Partners"), ("Acme GmbH", "ACME")]
+        no = [("Acme", "Acmeworks"), ("Ace", "Ace Software"), ("Acme", "Globex"), ("", "Acme")]
+        for a, b in yes:
+            self.assertTrue(same_company(norm_company(a), norm_company(b)), (a, b))
+        for a, b in no:
+            self.assertFalse(same_company(norm_company(a), norm_company(b)), (a, b))
+
+
+    def test_match_emailed_under_another_name_is_not_sent_again(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            store = Store(Path(tmp) / "db.sqlite")
+            store.mark_seen([Job(source="indeed", title="Director Platform Operations", company="Globex & Partners",
+                                 url="https://indeed/1"),
+                             Job(source="startupmap", title="Engineering Manager - Pipes", company="Initech",
+                                 url="https://jobs.ashbyhq.com/hooli/0000")])
+            seen = [store.is_seen(Job(source="linkedin", title=t, company=c, url=f"https://li/{i}")) for i, (c, t) in
+                    enumerate([("Globex", "Director Platform Operations"), ("Hooli", "Engineering Manager - Pipes"),
+                               ("Globex", "Head of Cloud"), ("Umbrella", "Director Platform Operations")])]
+            store.db.close()
+        self.assertEqual(seen, [True, True, False, False])
+
+
 if __name__ == "__main__":
     unittest.main()

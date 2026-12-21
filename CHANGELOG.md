@@ -4,6 +4,14 @@ One version per merged pull request, tagged `vX.Y.Z` on its merge commit.
 `[feat]` raises the minor version (0.5.0 → 0.6.0); `[fix]`, `[docs]`, `[chore]` and
 other types raise the patch version (0.5.0 → 0.5.1).
 
+## v0.45.2 — #88 [fix][dedupe] Same company under a shorter name or another site's name
+- "Acme" and "Acme Software" (a name that is the first words of the other) count as one company when
+  checking for jobs emailed before, and when listing weekly near misses: the same job from two sites
+  no longer shows twice, and a near miss already emailed under the longer name is left out.
+- A job emailed from an Ashby, Greenhouse or Lever link also counts under that board's company,
+  so an aggregator's wrong company name doesn't let a copy through.
+- Marking near misses as listed also covers the unlisted copies under the other name.
+
 ## v0.45.1 — #86 [fix][email] Seen before: only reposts, changed ads or changed titles
 
 - A job you applied to no longer goes to "Jobs you've seen before" just for that: new matches you

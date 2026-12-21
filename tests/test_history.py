@@ -199,5 +199,28 @@ class NearMiss(unittest.TestCase):
         self.assertEqual(jf.near_miss(job("Head of Platform", ""), PROFILE), "ad text not available")
 
 
+class NearMissCompanyNames(Base):
+    def test_shorter_company_name_is_the_same_job(self):
+        self.h.add_near_misses([(job("Sovereign Cloud Manager", company="Acme Software", url="https://a/1"), "r"),
+                                (job("Sovereign Cloud Manager", company="Acme", url="https://b/1"), "r"),
+                                (job("Head of Platform", company="Acme", url="https://b/2"), "r")])
+        pending = self.h.pending_near_misses()
+        self.assertEqual(sorted(n["title"] for n in pending), ["Head of Platform", "Sovereign Cloud Manager"])
+        self.h.mark_digested([n["url"] for n in pending])  # the unlisted sibling doesn't come back next week
+        self.assertEqual(self.h.pending_near_misses(), [])
+
+    def test_emailed_under_a_longer_name_is_skipped(self):
+        self.store.mark_seen([job("Director Platform Operations (m/w/d)", company="Globex & Partners",
+                                  url="https://indeed/1")])
+        self.h.add_near_misses([(job("Director Platform Operations (m/w/d)", company="Globex", url="https://li/1"), "r")])
+        self.assertEqual(self.h.pending_near_misses(), [])
+
+    def test_emailed_under_the_wrong_company_but_its_board_link_is_skipped(self):
+        self.store.mark_seen([job("Engineering Manager - Pipes Platform", company="Initech",
+                                  url="https://jobs.ashbyhq.com/hooli/0000")])
+        self.h.add_near_misses([(job("Engineering Manager - Pipes Platform", company="Hooli", url="https://li/2"), "r")])
+        self.assertEqual(self.h.pending_near_misses(), [])
+
+
 if __name__ == "__main__":
     unittest.main()
