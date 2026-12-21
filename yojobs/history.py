@@ -19,7 +19,7 @@ from typing import Dict, List, Optional, Tuple
 
 from .filter import NO_AD_TEXT
 from .models import Job
-from .store import job_key
+from .store import emailed_like, job_key, norm_company, norm_title, same_company
 
 RETRY_DAYS = 14   # near misses without ad text are opened again for this long
 WEEKDAYS = ["monday", "tuesday", "wednesday", "thursday", "friday", "saturday", "sunday"]
@@ -213,11 +213,16 @@ class History:
             """SELECT url, key, title, company, location, source, published, reason, description FROM near_misses
                WHERE digested_at IS NULL AND key NOT IN (SELECT key FROM seen) AND url NOT IN (SELECT url FROM seen)
                ORDER BY published DESC""").fetchall()
-        out, keys = [], set()
+        since = (datetime.now(timezone.utc) - timedelta(days=60)).isoformat(timespec="seconds")
+        out, picked = [], []
         for url, key, title, company, location, source, published, reason, description in rows:
-            if key in keys:
+            # one per job: "Acme" and "Acme Software" with the same title are one job on two portals
+            if any(_same_job(company, title, c, t) for c, t in picked):
                 continue
-            keys.add(key)
+            # emailed as a match under a slightly other company name ("Acme" vs "Acme & Partners")
+            if emailed_like(self.db, company or "", title or "", since):
+                continue
+            picked.append((company, title))
             out.append(dict(url=url, title=title, company=company, location=location or "", source=source,
                             published=published, reason=reason, description=description or ""))
         return out[:limit]
@@ -227,6 +232,13 @@ class History:
         # the same job from other portals (same key) is done too, so it doesn't come back next week
         self.db.executemany("UPDATE near_misses SET digested_at = ? WHERE digested_at IS NULL AND (url = ? OR key = "
                             "(SELECT key FROM near_misses WHERE url = ?))", [(now, u, u) for u in urls])
+        # ... and under a slightly other company name ("Acme" vs "Acme Software")
+        done = self.db.execute(f"SELECT company, title FROM near_misses WHERE url IN ({','.join('?' * len(urls))})",
+                               urls).fetchall() if urls else []
+        if done:
+            rest = self.db.execute("SELECT url, company, title FROM near_misses WHERE digested_at IS NULL").fetchall()
+            self.db.executemany("UPDATE near_misses SET digested_at = ? WHERE url = ?",
+                                [(now, u) for u, c, t in rest if any(_same_job(c, t, dc, dt) for dc, dt in done)])
         # forget near misses after 60 days
         self.db.execute("DELETE FROM near_misses WHERE found_at < ?",
                         ((datetime.now(timezone.utc) - timedelta(days=60)).isoformat(),))
@@ -286,3 +298,10 @@ class History:
             p["runs"] = runs_per_source.get(p["source"], p["failed"])
         return dict(runs=runs, emailed=emailed, jobs_per_run=round(per_run or 0), sources=sources,
                     parts=parts, alerted=self.get("alerted_sources", []), empty=self.empty_boards())
+
+
+def _same_job(company_a, title_a, company_b, title_b) -> bool:
+    """Near misses of one job: related company names and the same title ("Acme" and "Acme Software";
+    similar titles stay apart: "EM, Agentic Platform" and "EM, FDE Agentic Platform" can be two jobs)."""
+    return same_company(norm_company(company_a or ""), norm_company(company_b or "")) and \
+        norm_title(title_a or "") == norm_title(title_b or "")

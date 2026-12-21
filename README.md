@@ -277,7 +277,7 @@ Real runs (`--email` and scheduled runs) keep a small history in `seen.sqlite`:
 - **Near misses** (in the weekly email): jobs that passed every rule except the
   required words (`ad_must_mention`), e.g. a platform leadership job whose ad never says
   Kubernetes. Each is listed once; jobs already emailed as matches are left out, and so are
-  the same company's near-identical titles. Before the email, stored near misses are checked
+  the same company's near-identical titles (with the same company-name rules as [Duplicates](#duplicates)). Before the email, stored near misses are checked
   again against today's title rules (exclusions, title words, language), so a rule added
   since they were found also keeps them out (and out of the CV scoring). Ads on Greenhouse,
   Lever, Ashby or Personio are also checked through the board's public API: one that's
@@ -442,7 +442,11 @@ company + title for `dedupe_days` (default 60), which catches reposts and the sa
 job on another portal. Retitled copies count too: same company and titles sharing
 more than 65% of their words (bracketed parts count when both titles have them). Normalization
 drops legal suffixes (GmbH, Inc, B.V....), gender tags like (m/w/d), location tails like
-"- Remote, Germany", and expands Sr/Jr/Mgr.
+"- Remote, Germany", and expands Sr/Jr/Mgr. Sites shorten company names differently, so a name
+that is the first words of the other counts as the same company ("Acme" and "Acme Software",
+"Globex" and "Globex & Partners"; the shorter one needs at least 4 letters). A job emailed from an
+Ashby, Greenhouse or Lever link also counts under that board's company, even if the site that listed
+it named another one.
 
 Copies of another company's ad aren't emailed either (`copy` in the log): the same title
 under another company name whose ad keeps naming the original company (a reposter put
