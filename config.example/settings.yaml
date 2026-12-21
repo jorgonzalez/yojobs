@@ -37,6 +37,10 @@ email:
 database: seen.sqlite
 dedupe_days: 60
 
+# Your applications (optional, config/applications.yaml): an open one (not an offer) with no news
+# (status change or new stage) for this many days becomes "no answer", with a stage saying why. 0 = never.
+archive_applications_days: 45
+
 # Once a week (with the first scheduled run on/after `day`) an extra email: runs,
 # jobs checked and emailed, a status table of every source, failing company boards,
 # and the "near misses": jobs that passed every rule except ad_must_mention

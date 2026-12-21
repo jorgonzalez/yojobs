@@ -4,6 +4,11 @@ One version per merged pull request, tagged `vX.Y.Z` on its merge commit.
 `[feat]` raises the minor version (0.5.0 → 0.6.0); `[fix]`, `[docs]`, `[chore]` and
 other types raise the patch version (0.5.0 → 0.5.1).
 
+## v0.46.0 — #87 [feat][applications] Archive applications after 45 days without news
+- An open application (applied or interview, not an offer) with no news for `archive_applications_days`
+  (settings.yaml, default 45, 0 = off) becomes "no answer", with an "archived: no news for 45 days" stage.
+  Each run does it and logs it; the weekly email lists the week's archived applications.
+- "Follow up?" and the days without news now also count a new stage as news, not only a status change.
 ## v0.45.2 — #88 [fix][dedupe] Same company under a shorter name or another site's name
 - "Acme" and "Acme Software" (a name that is the first words of the other) count as one company when
   checking for jobs emailed before, and when listing weekly near misses: the same job from two sites
