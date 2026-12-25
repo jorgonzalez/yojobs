@@ -520,7 +520,10 @@ Stapply (experimental) reads the daily job dataset Stapply collects from ~90 hir
 systems and job boards. DuckDB reads only the needed columns of each slice's Parquet file
 (a few seconds per slice; its HTTP extension is kept in `.duckdb/` in the project). Each
 daily snapshot of a slice is read once: light columns of jobs in Germany or remote posted
-since the last read, then the ad text only for jobs whose title and place fit. The default
+since the last read, then the ad text only for jobs whose title and place fit. The dataset gives
+some BambooHR jobs only "Remote" where the board says "Pakistan (Remote)"; for those (up to 10 a
+run, 2-4 s apart) yojobs reads the country from BambooHR's public job page, so the place rules can
+judge it. The default
 `slices` are bamboohr, smartrecruiters, workable, workday, join_com and eures, leaving out
 the systems yojobs already reads directly (Greenhouse, Lever, Ashby, Personio...). Its jobs record the slice as the search, so the weekly
 Searches table shows what each slice brought; in a 30-day trial it found about one extra
