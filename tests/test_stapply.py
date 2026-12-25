@@ -49,7 +49,8 @@ class FakeState(dict):
 
 def run(db, state=None, sha="abc", **cfg):
     cfg = dict({"slices": ["bamboohr"], "_db": db, "_state": state if state is not None else FakeState(),
-                "_title_ok": lambda j: "Lead" in j.title, "_known": lambda j: False, "_problems": []}, **cfg)
+                "_title_ok": lambda j: "Lead" in j.title, "_known": lambda j: False, "_problems": [],
+                "_place_get": lambda url: {}}, **cfg)
     with mock.patch.object(stapply, "get_json", return_value=manifest(sha)), mock.patch.object(stapply, "say"), \
             mock.patch.object(stapply, "note"):
         return stapply.fetch(cfg, NOW - timedelta(days=1)), cfg
@@ -126,6 +127,43 @@ class Fetch(unittest.TestCase):
         self.assertIsNone(job.remote)            # unknown: the filter reads "Remote" in the location
         from yojobs import filter as jf
         self.assertTrue(jf.is_remote(job))
+
+
+def detail(country, city=None):
+    return {"result": {"jobOpening": {"atsLocation": {"country": country, "city": city, "state": None},
+                                      "location": {"city": None, "addressCountry": None}}}}
+
+
+class BambooHRPlace(unittest.TestCase):
+    def test_bare_remote_gets_the_country_and_is_then_dropped(self):
+        from yojobs import filter as jf
+        asked = []
+        lead, datalyst, _ = run(FakeDB(), _place_get=lambda url: asked.append(url) or detail("Pakistan"))[0]
+        self.assertEqual(asked, ["https://x.bamboohr.com/careers/1/detail"])  # "Freiburg, Germany" isn't asked
+        self.assertEqual(lead.location, "Pakistan (Remote)")
+        self.assertEqual(datalyst.location, "Freiburg, Germany; Berlin, Germany")
+        profile = {"onsite_cities": ["Berlin"], "remote_regions": ["Germany", "Europe"]}
+        self.assertFalse(jf.place_ok(lead, profile))
+
+    def test_city_and_unknown(self):
+        self.assertEqual(stapply.bamboohr_place("https://a.bamboohr.com/careers/9", lambda u: detail("Germany", "Berlin")),
+                         "Berlin, Germany")
+        self.assertIsNone(stapply.bamboohr_place("https://a.bamboohr.com/careers/9", lambda u: {}))
+        self.assertIsNone(stapply.bamboohr_place("https://jobs.example/9", lambda u: detail("Germany")))
+
+    def test_first_error_stops_the_lookups(self):
+        from yojobs.models import Job
+        jobs = [Job(source="stapply", title="Lead", company="Acme", url=f"https://a.bamboohr.com/careers/{i}",
+                    location="Remote", remote=True) for i in range(3)]
+        calls = []
+
+        def get(url):
+            calls.append(url)
+            raise OSError("HTTP Error 429")
+        with mock.patch.object(stapply, "note"):
+            self.assertEqual(stapply.fix_bamboohr_places(jobs, get, pause=None), 0)
+        self.assertEqual(len(calls), 1)
+        self.assertEqual({j.location for j in jobs}, {"Remote"})
 
 
 class Weekly(unittest.TestCase):

@@ -4,6 +4,12 @@ One version per merged pull request, tagged `vX.Y.Z` on its merge commit.
 `[feat]` raises the minor version (0.5.0 → 0.6.0); `[fix]`, `[docs]`, `[chore]` and
 other types raise the patch version (0.5.0 → 0.5.1).
 
+## v0.46.1 — #89 [fix][stapply] Real country for BambooHR jobs listed only as "Remote"
+- Stapply's dataset turns a BambooHR place like "Pakistan (Remote)" into a bare "Remote", which the
+  place rules read as unrestricted, so a remote job for another country could be emailed. For fitting
+  BambooHR jobs with a bare "Remote" (max 10 a run, 2-4 s apart, stops at the first error) yojobs now
+  reads the country from BambooHR's public job page (`/careers/<id>/detail`).
+
 ## v0.46.0 — #87 [feat][applications] Archive applications after 45 days without news
 - An open application (applied or interview, not an offer) with no news for `archive_applications_days`
   (settings.yaml, default 45, 0 = off) becomes "no answer", with an "archived: no news for 45 days" stage.
